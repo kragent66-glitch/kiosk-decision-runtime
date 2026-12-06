@@ -29,6 +29,8 @@ STATE: dict = {"kiosk": None, "load_s": None, "error": None}
 
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))   # published layout keeps the modules in src/
+import _bootstrap  # noqa: E402,F401  (src subpackages on sys.path)
+
 
 import persona  # noqa: E402
 import responder  # noqa: E402  (needs ROOT on sys.path)

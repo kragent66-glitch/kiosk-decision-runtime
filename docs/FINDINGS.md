@@ -52,8 +52,9 @@ point of the file.
 
 ## 6. A generative model does not earn a place on the safety path
 
-Groq `gpt-oss-120b` scored 97.7 % on safety against the local head's 91.6 % — and stays off that
-path anyway: 470 ms against ~120 ms, plus a network dependency and a per-call cost, on the one
+Groq `gpt-oss-120b` scored 85.1 % (n=114) and 97.7 % (n=44) on safety across two valid runs, against
+the local head's 91.6 % — two runs that disagree are not evidence of an improvement, and even a real
+one would not pay for 470 ms against ~120 ms plus a network dependency and a per-call cost, on the one
 decision whose failure mode is a confident sentence. It **is** used to rescue intent (96.8 % at
 498 ms, $0.072/1k calls) inside a 2.5 s deadline (`report/tier3_summary.json`).
 
@@ -105,5 +106,5 @@ The browser demo rendered at **6.7 fps / 149 ms per frame** at 1080p. Causes, in
 at 2× pixel ratio (rendering 3840×2160), a PCF soft shadow pass every frame, unconditional 60 fps
 redraws of an idle scene, and `backdrop-filter` blurs composited over a live WebGL canvas. After
 fixing all four: idle draws **nothing**, ~14 draws/s while driving, 0.6 ms of JS per draw
-(`report/perf.json`, `src/measure_perf.py`). Worth recording because the instinct was "the 3D scene
+(`report/perf.json`, `src/demo/measure_perf.py`). Worth recording because the instinct was "the 3D scene
 is expensive" when the truth was "four specific settings were expensive".

@@ -133,7 +133,7 @@ evidence: the gate can say no, and it did.
 | Model | Surface | p50 | Verdict |
 |---|---|---|---|
 | Groq `openai/gpt-oss-120b` | intent rescue | **498 ms** | used, off the safety path |
-| Groq `openai/gpt-oss-120b` | safety | 470 ms | **rejected** — 97.7 % vs the local head's 91.6 % does not justify 4× latency and a network dependency for a safety decision |
+| Groq `openai/gpt-oss-120b` | safety | 470 ms | **rejected** — 85.1 % (n=114) and 97.7 % (n=44) on two valid runs: no reliable gain over the local head's 91.6 % for 4× latency and a network dependency |
 | Gemini 3.5 Flash Lite | reply/classify | 1654–1697 ms | rejected from the hot path (429s under burst) |
 | Gemini 2.5 Flash Lite | reply | 1071 ms | rejected |
 
@@ -190,21 +190,22 @@ Read this before quoting any number above.
 ## 9. Repository map
 
 ```
-src/        decision runtime, rules, heads, training, sweeps, validation, evals
+src/        six packages — runtime/, models/, data/, eval/, demo/, dev/ (map: src/README.md)
 web/        the demo frontend and the HTTP API (index.html, robot.js, three.js vendor, app.py)
-research/   what we looked up before committing: model, film, performance, voice
+research/   seven research notes: decision architecture, evaluation methodology, LLM providers,
+            ASR/TTS, MCP spec, demo film, WebGL performance
 docs/       model lineage, findings, research impact, tier-3 decision, MCP design
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
 report/     every measurement quoted in this README, as JSON or JSONL  (40 files)
 models/     MANIFEST.md plus configs/ — each run's full training block, no weights
 artifacts/  both film cuts, the card assets, and the audio the system actually heard
 
-**Training code is in the repository, not just the results.** `src/train_safety.py` replays a
+**Training code is in the repository, not just the results.** `src/models/train_safety.py` replays a
 checkpoint's recorded hyperparameters through the `laya-train` CLI, and
 `models/configs/<checkpoint>/rl_agent_config.json` carries the `training.laya_train` block each run
 wrote (epochs, learning rates, the RLCD objective, the sigma schedule, seeds) — so a reviewer can see
-what produced a checkpoint without the 13 GB of weights. `src/setfit_intent.py` trains the shipped
-intent head end to end; `src/make_laya_data.py`, `src/make_retrain_data.py` and the
+what produced a checkpoint without the 13 GB of weights. `src/models/setfit_intent.py` trains the shipped
+intent head end to end; `src/data/make_laya_data.py`, `src/data/make_retrain_data.py` and the
 `src/make_safety_*.py` family build the datasets.
 ```
 

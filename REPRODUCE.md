@@ -19,7 +19,7 @@ this repository.
 ## Rules and the shipped policy
 
 ```bash
-python src/guards.py                 # prints the audit: families, patterns, allow intents
+python src/runtime/guards.py                 # prints the audit: families, patterns, allow intents
 cat report/policy.json               # the shipped operating point and its acceptance results
 ```
 
@@ -27,19 +27,19 @@ cat report/policy.json               # the shipped operating point and its accep
 
 ```bash
 # system threshold sweep on dev, commit one test evaluation
-python src/sweep_system.py --head laya-safety5
+python src/eval/sweep_system.py --head laya-safety5
 
 # the gate that can refuse to ship
-python src/validate_system.py --head laya-safety5 --t-refuse 0.90
+python src/eval/validate_system.py --head laya-safety5 --t-refuse 0.90
 
 # held-out head evaluation, per-language and per-family
-python src/eval_fresh_safety.py --checkpoint models/laya-safety5
+python src/eval/eval_fresh_safety.py --checkpoint models/laya-safety5
 
 # calibration (fits T on dev, reports both halves)
-python src/calibrate_safety.py
+python src/eval/calibrate_safety.py
 
 # conformal certification at alpha 0.05 / 0.02 / 0.01
-python src/certify_safety.py
+python src/eval/certify_safety.py
 ```
 
 Expected: `report/fresh_safety_laya-safety5.json`, `report/calibration.json`,
@@ -50,15 +50,15 @@ policy states its sample size next to every number.
 ## Intent tier
 
 ```bash
-python src/setfit_intent.py          # ~865 s on 4 CPU cores, 383 train rows
-python src/intent_sweep.py           # per-checkpoint, per-head_max_len accuracy
+python src/models/setfit_intent.py          # ~865 s on 4 CPU cores, 383 train rows
+python src/models/intent_sweep.py           # per-checkpoint, per-head_max_len accuracy
 ```
 
 ## Voice path
 
 ```bash
-python src/test_marathi.py           # Marathi end to end through the real endpoint
-python src/smoke_voice.py            # one synthesised turn, reports per-stage latency
+python src/dev/test_marathi.py           # Marathi end to end through the real endpoint
+python src/demo/smoke_voice.py            # one synthesised turn, reports per-stage latency
 ```
 
 The Marathi capture-path defect documented in README §8 reproduces through the browser path only; the
@@ -78,7 +78,7 @@ per-stage latency and the reason string. `/api/voice` takes a raw audio body.
 ## Performance of the demo scene
 
 ```bash
-python src/measure_perf.py           # draws/s, ms per draw, idle vs moving
+python src/demo/measure_perf.py           # draws/s, ms per draw, idle vs moving
 ```
 
 The browser itself is not shipped, so this measures the deployed instance if you have it; the
@@ -87,5 +87,5 @@ methodology and the numbers are in `report/perf.json`.
 ## Model weights
 
 13 GB, not in this repository. `models/MANIFEST.md` names every checkpoint by file inventory and
-`config.json` hash. Training entry points: `src/make_laya_data.py`, `src/make_retrain_data.py`,
-`src/make_safety_*.py` for data; `src/validate_safety.py` and `src/tune_policy.py` for evaluation.
+`config.json` hash. Training entry points: `src/data/make_laya_data.py`, `src/data/make_retrain_data.py`,
+`src/make_safety_*.py` for data; `src/eval/validate_safety.py` and `src/eval/tune_policy.py` for evaluation.

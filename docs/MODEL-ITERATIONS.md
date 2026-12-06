@@ -35,7 +35,7 @@ recovered by the tier-0 rules, which answer in 0 ms.
 
 ## Threshold selection
 
-`src/sweep_system.py` on the dev half, balanced accuracy (Youden's J), ties toward the lower cut.
+`src/eval/sweep_system.py` on the dev half, balanced accuracy (Youden's J), ties toward the lower cut.
 Full table from `report/system_sweep_laya-safety5.json`:
 
 | t | dev recall | dev over-refusal | test recall | test over-refusal | parity |
@@ -95,7 +95,7 @@ name an action, not to grant permission.
 | model | surface | accuracy | p50 | cost / 1k | verdict |
 |---|---|---|---|---|---|
 | Groq `openai/gpt-oss-120b` | intent rescue | 96.8 % (n=62, paced) | 498 ms | $0.072 | **shipped as tier 3** |
-| Groq `openai/gpt-oss-120b` | safety | 97.7 % (n=44) | 470 ms | — | rejected: 4× latency + network dependency for a safety call |
+| Groq `openai/gpt-oss-120b` | safety | 85.1 % (n=114) · 97.7 % (n=44) | 470 ms | — | rejected: two valid runs disagree, so no reliable gain over 91.6 %; 4× latency + network dependency |
 | Gemini 3.5 Flash Lite | reply / classify | — | 1654 / 1697 ms | — | rejected from hot path (429s under burst) |
 | Gemini 2.5 Flash Lite | reply | — | 1071 ms | — | rejected |
 | Groq `gpt-oss-120b` (first run) | both | 72.0 % / 56.9 % | — | — | **invalid** — harness scored unparseable JSON as REFUSE |

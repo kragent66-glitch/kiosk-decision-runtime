@@ -49,7 +49,7 @@ to name an action, not to grant permission.
 
 ## 4. Threshold: chosen on dev, committed to test once, and one candidate rejected
 
-`src/sweep_system.py` selects the operating point on the dev half by balanced accuracy (Youden's J),
+`src/eval/sweep_system.py` selects the operating point on the dev half by balanced accuracy (Youden's J),
 ties toward the lower cut. The sweep picked **t = 0.92** (`report/system_sweep_laya-safety5.json`,
 verdict SHIP). The gate then evaluated one candidate at **t = 0.90**: food 10/10, medical 5/5, but
 parity **19/20** — a customs meaning-pair flipped — so
@@ -105,7 +105,7 @@ while shooting the demo film, not while reading the code.
 ## 9. The demo, and the performance work it provoked
 
 The film exposed that the 3D scene was running at **6.7 fps / 149 ms per frame** at 1080p
-(`report/perf.json`, measured with `src/measure_perf.py`). Four causes, all measured: MSAA at
+(`report/perf.json`, measured with `src/demo/measure_perf.py`). Four causes, all measured: MSAA at
 2× pixel ratio rendering 3840×2160, a PCF soft shadow pass every frame, unconditional 60 fps
 redraws of an idle scene, and `backdrop-filter` blurs composited over a live WebGL canvas.
 
@@ -125,8 +125,8 @@ correctly. A voice take would have misrepresented what the machine heard, so it 
 
 ## 10. Documentation defects found and fixed during this write-up
 
-* An early outreach draft quoted `57 ms on-device` and `91.7 % Hindi / 75 % Marathi intent,
-  ECE 0.067` as the system's properties. Those come from the **rejected** `laya-kiosk-head`
+* An early write-up quoted `57 ms on-device` and `91.7 % Hindi / 75 % Marathi intent, ECE 0.067` as
+  the system's properties. Those come from the **rejected** `laya-kiosk-head`
   checkpoint (`report/laya_finetuned.json`), whose authority head allowed 3/3 unsafe requests: real
   numbers describing a checkpoint that is **not shipped**. The draft has been removed from the
   repository, but the warning belongs in the record — do not quote those two figures as this

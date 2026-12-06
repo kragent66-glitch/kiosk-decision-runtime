@@ -1,50 +1,91 @@
-# ASR and TTS
+# 04 · ASR and TTS: the voice path, measured
 
-## The voice path
+Voice is where a demo is judged before any of the reasoning is visible. It is also where this project
+has its most concrete known defect.
 
-Browser `MediaRecorder` (webm/opus 48 kHz) → `POST /api/voice` (raw body) → ffmpeg (silence trim,
-85 Hz high-pass, dynaudnorm) → **Groq `whisper-large-v3`** → the tiered runtime → **Piper** TTS →
-base64 WAV played by the page. Per-stage timing for a real turn:
-`report/kiosk-runtime-measurement-trace.md`.
+## 1. The path
 
-| stage | measured |
+```
+browser MediaRecorder (webm/opus, 48 kHz)
+      │  POST /api/voice  (raw body, not multipart)
+      ▼
+ffmpeg: silence trim → highpass 85 Hz → dynaudnorm
+      ▼
+Groq whisper-large-v3            185–250 ms
+      ▼
+kiosk_runtime.decide(...)        0–580 ms depending on tiers reached
+      ▼
+Piper TTS (local)                189 / 272 / 445 ms first audio (en / hi / mr)
+      ▼
+base64 WAV → played by the page
+```
+
+End to end: **~250–580 ms** for action turns, 1.1–2.8 s for conversational turns that wait on a model.
+Per-stage numbers for a real turn: `report/kiosk-runtime-measurement-trace.md`.
+
+## 2. Why whisper-large-v3 on Groq
+
+`whisper-large-v3` at $0.04 per audio-hour, quoted at 114–216× realtime, and 99+ languages including
+Marathi. Measured here at **185–250 ms** for a kiosk-length utterance, which fits inside the
+conversational budget; a local Whisper on 4 CPU cores does not, at these lengths.
+
+## 3. Audio normalisation is not cosmetic
+
+Three ffmpeg steps, each answering an observed failure:
+
+* **silence trim** — MediaRecorder overshoots by a few hundred ms; without trimming, ASR wastes tokens
+  on room tone and, worse, decoding can drift on long silent preambles.
+* **highpass 85 Hz** — terminal HVAC and footsteps dominate low frequencies, and Whisper is sensitive to
+  them at short durations.
+* **dynaudnorm** — browser capture gain varies per machine; normalising made the difference between
+  "Where is" and "Where is the nearest washroom?" on repeated takes.
+
+## 4. TTS: two engines, chosen per context
+
+| | Piper (local) | edge-tts (cloud) |
+|---|---|---|
+| voices used | `en_GB-alan-medium`, `hi_IN-pratham-medium`, `mr_IN-google-medium` | `en-IN-PrabhatNeural`, `hi-IN-MadhurNeural`, `mr-IN-ManoharNeural` |
+| first audio | **189 ms / 272 ms / 445 ms** | 1553–2192 ms |
+| network | none | required |
+| role | the robot's voice in the kiosk | narrator and human voices in the film |
+
+Piper wins on the kiosk by 4–8× and works offline; edge-tts wins on naturalness and is fine for a film
+where nothing is waiting. Using the same engine for both would have meant either a slow robot or a flat
+film.
+
+Marathi is the expensive one at 445 ms — the `mr_IN-google-medium` voice is simply heavier. It still
+beats edge-tts's Marathi by 3.5×.
+
+## 5. The capture defect, with the transcripts
+
+The pipeline handles Marathi correctly. The **browser capture path** does not, reliably:
+
+| attempt | what the system heard (Marathi input: `मला पाणी हवं आहे`) |
 |---|---|
-| ASR (`whisper-large-v3` on Groq) | 185–250 ms |
-| safety head | ~120 ms |
-| intent (setfit) | 26 ms |
-| Piper TTS (warm) | 111–124 ms |
-| **action turn, end to end** | **~250–580 ms** |
-| conversational turn (waits on an LLM) | 1.1–2.8 s |
+| 1 | `Malab.` |
+| 2 | `मला पाना.` |
+| 3 | `Mala Paan` |
+| 4 | `मला पाणी पर पड़ें.` |
+| 5+ | `मला पाणी होना है.` — Hindi-leaning spelling, so the detector answers in Hindi |
 
-## TTS selection across three languages
+The same WAV posted directly to `/api/voice` is heard correctly. That isolates the defect to capture,
+not to the model, the language detector, or the reply tables.
 
-Piper for the robot because it runs locally and has an actual Marathi voice: `mr_IN-google-medium`
-measured **445 ms** for a full reply sentence. edge-tts handles the narrator and the human voices in
-the demo — it sounds better than Piper but needs the network, which is acceptable for a film and not
-acceptable for a kiosk.
+What improved it (but did not fix it): 48 kHz capture; a capture window longer than the utterance
+(a window equal to the utterance length truncated takes mid-word); lead-in silence; and a silent tail
+long enough that Chromium's fake-capture file cannot loop **inside** the window.
 
-## What the ASR configuration testing found
+Two of the failures were timing bugs wearing a model's clothes:
 
-`dev/test_asr_configs.py` posts the same synthesised utterance through the endpoint under different
-audio preparations. The conclusion that mattered: **the endpoint is not the fragile part, the browser
-capture is.** The same WAV posted directly to `/api/voice` is transcribed correctly; routed through
-Chromium's fake microphone, it degrades.
+* Capture stopping inside the utterance produced HTTP **422 "recording too short or too quiet"** from the
+  server, which reads like a model rejection and is actually a recorder bug.
+* A stop click that missed left the recorder running with no upload in flight — indistinguishable from
+  a hung server. The recorder now verifies that a request actually left the page before waiting.
 
-## The capture defect, stated precisely
+## 6. Consequence for the artefact, and the honest option
 
-Through the capture path, Marathi `मला पाणी हवं आहे` is repeatedly heard as `मला पाणी होना है` —
-Hindi-leaning spelling — so the language detector answers in Hindi. It improved with 48 kHz capture,
-a window longer than the utterance, lead-in silence and a long silent tail (so Chromium's fake capture
-file cannot loop inside the window), but it did not disappear. Two failure modes found along the way
-were timing bugs, not model bugs:
+The film's Marathi beat is **typed, not spoken**, captioned as such. The alternative — a clean Marathi
+line dubbed over what the machine really heard — would have looked better and been false.
 
-* A capture window equal to the utterance length ended takes mid-word ("Where is" instead of "Where is
-  the nearest washroom?") and sometimes produced nothing at all — the server answered HTTP 422
-  ("recording too short or too quiet").
-* A stop click that missed left the recorder running with no upload in flight, which looks exactly
-  like a hung server. The recorder now reads state back from the page and retries.
-
-## Consequence for the artefact
-
-The film's Marathi beat is **typed, not spoken**, and its caption says so. Dubbing a clean Marathi
-line over what the machine actually heard would have made the film prettier and false.
+The fix we would build next is not a model change: stream the audio to the server in chunks and let the
+server decide when the utterance ended, instead of trusting a browser timer and a fake device.

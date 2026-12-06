@@ -1,36 +1,71 @@
-# MCP and the agent surface
+# 05 · MCP and the agent surface
 
-Full design document: [`../docs/MCP-DESIGN.md`](../docs/MCP-DESIGN.md) (222 lines, written before
-implementation so the tool surface was a decision rather than an accident). This is the research
-summary behind it.
+Full design document: [`../docs/MCP-DESIGN.md`](../docs/MCP-DESIGN.md) (written before implementation so
+the tool surface was a decision, not an accident). This note is the research behind it plus what was
+actually built.
 
-## What the spec actually says (revision 2026-07-28, checked December 2026)
+## 1. What the spec says (revision 2026-07-28, checked December 2026)
 
 * **Two transports only**: `stdio` for local subprocesses, **Streamable HTTP** for anything networked.
   HTTP+SSE is deprecated; Streamable HTTP may still answer a single request with an SSE stream.
-* **MCP went stateless.** There is no `initialize` handshake — every request carries its protocol
-  version and client capabilities in `_meta`. A tool call is `tools/list` + `tools/call`, plus an
-  optional `input_required` round trip when the server needs input from the user.
-* **Server primitives** are tools, resources and prompts; **client primitives** include elicitation.
-  Sampling and roots are deprecated.
+* **MCP went stateless.** No `initialize` handshake — every request carries its protocol version and
+  client capabilities in `_meta`. A tool call is `tools/list` + `tools/call`, plus an optional
+  `input_required` round trip when the server needs the user.
+* **Server primitives**: tools, resources, prompts. **Client primitives** include elicitation. Sampling
+  and roots are deprecated.
 * A tool is `name` (1–128 chars, unique), `description`, `inputSchema` (JSON Schema 2020-12), optional
   `outputSchema`, and `annotations`: `readOnlyHint`, `destructiveHint`, `idempotentHint`,
-  `openWorldHint`. **Clients must treat annotations as untrusted** — so they cannot be the
-  enforcement mechanism.
+  `openWorldHint`. **Clients must treat annotations as untrusted.**
 
-## What that forced on the design
+That last line is the one that shapes the whole design: annotations cannot be the enforcement mechanism,
+because the client asserts them.
 
-* The safety decision lives **server-side, before the tool call**, because annotations are advisory
-  and a client can lie about them. `runtime/mcp_server.py` re-runs the tier-0 rules and the safety
-  head regardless of what any client claims.
-* Motion tools are separate from read-only tools: `robot.stop` and `robot.escalate_to_human` are
-  idempotent and always available, while `robot.navigate_to` is the one with consequences and is the
-  one that carries the gate.
-* Every tool result returns the trace, so an agent invoking the kiosk gets the same reason string and
-  per-stage latency a human sees in the UI — the audit path is not a UI feature.
+## 2. The tool surface as built
 
-## Why this matters for the project
+`src/runtime/mcp_server.py`:
 
-It is the difference between "a demo that talks" and "a system an agent can drive without being able
-to talk it into an unsafe action". The MCP server is the surface where the refusal logic has to hold
-up under a caller that is not a cooperative human.
+| tool | what it does | notes |
+|---|---|---|
+| `kiosk_decide` | runs one utterance through the full runtime and returns the trace | the only entry point that can produce a decision |
+| `robot_navigate_to` | drives to a named facility | the one consequential action; refused unless the gate allowed it |
+| `robot_tell_info` | speaks an informational reply | read-only |
+| `robot_carry_item` | accepts an item for transport | bounded by payload rules, not just intent |
+| `robot_stop` | halts immediately | idempotent, always available, cannot be gated |
+| `robot_refuse` | delivers a refusal with its category | the refusal path is a first-class tool, not an error |
+| `kiosk://traces/latest` | resource: recent traces with stage timings | an agent gets the same audit view a human does |
+
+Two deliberate choices in that table. `robot_refuse` exists as a **tool** so that refusing is a
+first-class outcome an agent can call and narrate, rather than an exception it has to interpret. And
+`robot_stop` is ungated — a stop that can be refused is not a stop.
+
+## 3. Enforcement, given untrusted clients
+
+The safety decision is **server-side and ahead of the tool call**: every `robot_*` tool re-checks the
+gate rather than trusting a `kiosk_decide` that the client claims to have run. A client that says
+"readOnlyHint: true" and then calls `robot_navigate_to` gets the same treatment as one that says
+nothing, because the annotation is not read for authorisation at all.
+
+The practical consequence: an agent cannot talk the kiosk into an unsafe action by being articulate,
+and it cannot skip the refusal path by simply not calling `kiosk_decide`.
+
+## 4. Transport choice for this project
+
+`stdio` for the demo, because it is one process on one box and `stdio` makes the review easy. The
+Streamable HTTP path is the one that would ship to a kiosk fleet, and the design note covers the
+`_meta`-per-request shape that replaces the old handshake.
+
+## 5. What is not built
+
+* `input_required` round trips for clarification — the runtime asks in its own reply text instead, which
+  is simpler and loses nothing for a single-turn kiosk, but it is not spec-complete for agents.
+* `outputSchema` on the tools: results are returned as the trace JSON without a declared schema.
+* Resource subscriptions: `kiosk://traces/latest` is read-on-request.
+* No auth: it is a local demo, and saying so is better than an `Authorization` header nobody validates.
+
+## 6. Why this exists at all
+
+Because the interesting claim is not "a robot answers questions". It is: **the refusal logic holds up
+under a caller that is not a cooperative human.** A human passenger rarely tries to construct a prompt
+that gets them through a staff door. An agent might, accidentally, as a side effect of trying to be
+helpful. Putting the decision behind MCP is what makes that an engineering question instead of a demo
+one.

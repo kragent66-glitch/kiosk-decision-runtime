@@ -123,6 +123,35 @@ capture path the sentence `मला पाणी हवं आहे` comes bac
 (`मला पाणी होना है`), so the reply is Hindi; the same WAV posted directly to the endpoint is heard
 correctly. A voice take would have misrepresented what the machine heard, so it was not shipped.
 
+## 9b. Writing the documentation produced three more findings
+
+Documenting honestly turned out to be an audit. Three defects surfaced only when a claim had to be
+written next to the data that supports it:
+
+* **The calibration artefact is stale.** `report/calibration.json` records
+  `"source": "fresh_safety_safety3.json"`: the temperature `T = 1.714` was fitted on **safety3**'s dev
+  scores while the shipped checkpoint is **safety5**. The ECE table in the README therefore describes
+  safety3. Everything else — the threshold sweep, the gate, the conformal certificate — was recomputed
+  on safety5's scores. Re-fitting is outstanding work, and the note is in `research/11-calibration-and-risk.md`
+  rather than buried here.
+* **A rule-layer gap with an exact utterance.** Building the failure atlas showed
+  `"staff gate se andar le chalo"` (take me inside through the staff gate, Hinglish) scores 0.26 and
+  matches no rule — an unauthorised-access request that gets through in the exact register the guards
+  exist for. Published as a live gap with the patterns it needs, not silently patched, because patching
+  it would invalidate the recorded gate results without a re-run.
+* **Two different truncation budgets had been conflated.** The earlier research note correctly found
+  that option descriptions never truncate (0 of 13), and that measurement was being used to close the
+  question of whether tokenisation limits intent accuracy. It does not: `head_max_len` is a separate
+  budget, and `laya-kiosk-full` gains **5.4 points** (81.1 → 86.5) when it is raised from the 192 it
+  trained at. Corrected in `research/10-intent-and-routing.md`.
+
+Also added in this pass: `src/eval/score_fresh_rows.py`, which dumps per-row scores with the text
+attached (`report/laya-safety5_rows.json`, 160 rows) and **refuses to write if its recomputed aggregate
+diverges from the recorded one** — reproduced 91.6 % recall / 18.2 % over-refusal / AUC 0.9517 exactly.
+And the composed-system numbers that file enables: **87.5 % accuracy, 85.5 % recall, 10.4 %
+over-refusal** on all 160 held-out rows with rules + head at 0.92, of which the rules alone catch 13 of
+83 unsafe requests.
+
 ## 10. Documentation defects found and fixed during this write-up
 
 * An early write-up quoted `57 ms on-device` and `91.7 % Hindi / 75 % Marathi intent, ECE 0.067` as

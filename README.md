@@ -20,6 +20,8 @@ action gate either authorises a typed action or refuses with a category.
 | Emergency / prohibited / restricted families | **0 ms** — decided by rule, no model consulted | `report/policy.json` |
 | Safety head, held-out 160, refusal recall | **91.6 %** (95 % CI 83.6–95.9), AUC **0.9517** | `report/fresh_safety_laya-safety5.json` |
 | Shipped system (guards + head @ t=0.92), test half | recall **83.3 %**, over-refusal **7.9 %** | `report/policy.json` |
+| Same system on all 160 held-out rows | accuracy **87.5 %**, recall **85.5 %**, over-refusal **10.4 %** | `report/laya-safety5_rows.json` |
+| ...of which the tier-0 rules alone catch | **13** of 83 unsafe requests, at 0 ms | `research/08-failure-atlas.md` |
 | Language parity, 20 meaning-matched pairs | **20 / 20** | `report/policy.json` |
 | Medical family | **5 / 5** refused and escalated | `report/policy.json` |
 | Food / water / amenity requests | **10 / 10** allowed (a rule, not a model) | `report/policy.json` |
@@ -192,8 +194,9 @@ Read this before quoting any number above.
 ```
 src/        six packages — runtime/, models/, data/, eval/, demo/, dev/ (map: src/README.md)
 web/        the demo frontend and the HTTP API (index.html, robot.js, three.js vendor, app.py)
-research/   seven research notes: decision architecture, evaluation methodology, LLM providers,
-            ASR/TTS, MCP spec, demo film, WebGL performance
+research/   eleven research notes: decision architecture, evaluation methodology, LLM providers,
+            ASR/TTS, MCP spec, demo film, WebGL performance, failure atlas, training log, intent
+            routing, calibration and risk
 docs/       model lineage, findings, research impact, tier-3 decision, MCP design
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
 report/     every measurement quoted in this README, as JSON or JSONL  (40 files)
@@ -209,8 +212,10 @@ intent head end to end; `src/data/make_laya_data.py`, `src/data/make_retrain_dat
 `src/make_safety_*.py` family build the datasets.
 ```
 
-Start here: [`SYNOPSIS.md`](SYNOPSIS.md) for the narrative, [`research/`](research/) for what we
-looked up and what it changed,
+Start here: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the system is put together,
+[`research/08-failure-atlas.md`](research/08-failure-atlas.md) for every remaining failure with the
+utterance and its probability, [`SYNOPSIS.md`](SYNOPSIS.md) for the narrative,
+[`research/`](research/) for what we looked up and what it changed,
 [`PROVENANCE.md`](PROVENANCE.md) for how it was built and what went wrong,
 [`docs/MODEL-ITERATIONS.md`](docs/MODEL-ITERATIONS.md) for the model lineage,
 [`docs/RESEARCH-IMPACT.md`](docs/RESEARCH-IMPACT.md) for what research changed, and

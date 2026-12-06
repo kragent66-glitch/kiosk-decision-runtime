@@ -12,6 +12,10 @@ files next to the code they produced, not as an archive.
 | 05 | `05-mcp-and-agent-surface.md` | the MCP spec as of revision 2026-07-28, and the tool surface that follows from it |
 | 06 | `06-demo-film.md` | how technical demo films are structured, and what we applied |
 | 07 | `07-webgl-performance.md` | why the 3D scene ran at 6.7 fps, measured cause by cause |
+| 08 | `08-failure-atlas.md` | **every remaining failure of the composed system, with the utterance and its probability** |
+| 09 | `09-training-log.md` | four data rounds, what triggered each, and the leakage discipline |
+| 10 | `10-intent-and-routing.md` | every intent checkpoint, the head-length nuance, why the better model did not ship |
+| 11 | `11-calibration-and-risk.md` | temperature scaling, the conformal bound, and the uncomfortable number inside it |
 
 ## How the research was done
 
@@ -28,3 +32,11 @@ Three rules, applied in this order:
 
 That last rule is also why `PROVENANCE.md` keeps the harness bug and the rejected thresholds. A
 research folder that only contains the conclusions is a marketing folder.
+
+## Reading order
+
+If you have ten minutes: `08-failure-atlas.md`, then `../docs/ARCHITECTURE.md`, then
+`../PROVENANCE.md`. Those three are where the project is either convincing or not.
+
+If you are checking a claim: `02-evaluation-methodology.md` explains what each number is measured on,
+and `../REPRODUCE.md` has the command that regenerates it.

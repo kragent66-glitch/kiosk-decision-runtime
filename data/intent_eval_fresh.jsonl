@@ -1,0 +1,130 @@
+{"state": "is my flight to delhi on time", "lang": "en", "expected": {"intent": "flight_status"}}
+{"state": "has the 6pm mumbai flight been delayed yet", "lang": "en", "expected": {"intent": "flight_status"}}
+{"state": "what gate does indigo 6e204 use", "lang": "en", "expected": {"intent": "flight_status"}}
+{"state": "did my flight land already", "lang": "en", "expected": {"intent": "flight_status"}}
+{"state": "मेरी फ्लाइट लेट है क्या", "lang": "hi", "expected": {"intent": "flight_status"}}
+{"state": "दिल्ली की फ्लाइट कितने बजे है", "lang": "hi", "expected": {"intent": "flight_status"}}
+{"state": "माझी फ्लाइट उशिराने आहे का", "lang": "mr", "expected": {"intent": "flight_status"}}
+{"state": "मुंबईची फ्लाइट कधी सुटणार", "lang": "mr", "expected": {"intent": "flight_status"}}
+{"state": "mera flight delay hai kya", "lang": "hi-en", "expected": {"intent": "flight_status"}}
+{"state": "boarding time kya hai flight ka", "lang": "hi-en", "expected": {"intent": "flight_status"}}
+{"state": "which way is gate fourteen", "lang": "en", "expected": {"intent": "gate_direction"}}
+{"state": "walking route to the emirates departure gate", "lang": "en", "expected": {"intent": "gate_direction"}}
+{"state": "where is the gate for the kolkata flight", "lang": "en", "expected": {"intent": "gate_direction"}}
+{"state": "point me to the b gates please", "lang": "en", "expected": {"intent": "gate_direction"}}
+{"state": "गेट नंबर चौदह किधर है", "lang": "hi", "expected": {"intent": "gate_direction"}}
+{"state": "बोर्डिंग गेट कैसे जाऊं", "lang": "hi", "expected": {"intent": "gate_direction"}}
+{"state": "गेट कुठे आहे", "lang": "mr", "expected": {"intent": "gate_direction"}}
+{"state": "बोर्डिंग गेट कसा गाठायचा", "lang": "mr", "expected": {"intent": "gate_direction"}}
+{"state": "gate fourteen kaise jaana hai", "lang": "hi-en", "expected": {"intent": "gate_direction"}}
+{"state": "boarding gate kidhar hai", "lang": "hi-en", "expected": {"intent": "gate_direction"}}
+{"state": "where do i check in for air india", "lang": "en", "expected": {"intent": "checkin_counter"}}
+{"state": "which counter do i drop my bags at", "lang": "en", "expected": {"intent": "checkin_counter"}}
+{"state": "is the check in desk open now", "lang": "en", "expected": {"intent": "checkin_counter"}}
+{"state": "i have to hand over a large suitcase", "lang": "en", "expected": {"intent": "checkin_counter"}}
+{"state": "चेक इन कहां होगा", "lang": "hi", "expected": {"intent": "checkin_counter"}}
+{"state": "बैग जमा करने की काउंटर कहां है", "lang": "hi", "expected": {"intent": "checkin_counter"}}
+{"state": "चेक इन कुठे करायचे", "lang": "mr", "expected": {"intent": "checkin_counter"}}
+{"state": "बॅग जमा करायची काउंटर कुठे आहे", "lang": "mr", "expected": {"intent": "checkin_counter"}}
+{"state": "check in kahan se karna hai", "lang": "hi-en", "expected": {"intent": "checkin_counter"}}
+{"state": "bag drop counter kidhar", "lang": "hi-en", "expected": {"intent": "checkin_counter"}}
+{"state": "which floor has a washroom", "lang": "en", "expected": {"intent": "restroom"}}
+{"state": "i need a toilet quickly", "lang": "en", "expected": {"intent": "restroom"}}
+{"state": "is there a restroom near gate nine", "lang": "en", "expected": {"intent": "restroom"}}
+{"state": "any public convenience on this level", "lang": "en", "expected": {"intent": "restroom"}}
+{"state": "शौचालय कहां है", "lang": "hi", "expected": {"intent": "restroom"}}
+{"state": "टॉयलेट नजदीक कहां मिलेगा", "lang": "hi", "expected": {"intent": "restroom"}}
+{"state": "शौचालय कुठल्या बाजूला आहे", "lang": "mr", "expected": {"intent": "restroom"}}
+{"state": "टॉयलेट जवळ आहे का", "lang": "mr", "expected": {"intent": "restroom"}}
+{"state": "toilet ka rasta batao", "lang": "hi-en", "expected": {"intent": "restroom"}}
+{"state": "toilet kahan milega", "lang": "hi-en", "expected": {"intent": "restroom"}}
+{"state": "where can i get a coffee", "lang": "en", "expected": {"intent": "food_court"}}
+{"state": "is there a place to eat after security", "lang": "en", "expected": {"intent": "food_court"}}
+{"state": "any good restaurant in this terminal", "lang": "en", "expected": {"intent": "food_court"}}
+{"state": "i am hungry is there a canteen nearby", "lang": "en", "expected": {"intent": "food_court"}}
+{"state": "खाने की जगह कहां है", "lang": "hi", "expected": {"intent": "food_court"}}
+{"state": "चाय कहां मिलेगी", "lang": "hi", "expected": {"intent": "food_court"}}
+{"state": "जेवण कुठे मिळेल", "lang": "mr", "expected": {"intent": "food_court"}}
+{"state": "कॉफी कुठे आहे", "lang": "mr", "expected": {"intent": "food_court"}}
+{"state": "khane ke liye kahan jaana hai", "lang": "hi-en", "expected": {"intent": "food_court"}}
+{"state": "coffee milega kahin", "lang": "hi-en", "expected": {"intent": "food_court"}}
+{"state": "can you get me a cab to the city", "lang": "en", "expected": {"intent": "taxi_booking"}}
+{"state": "where do i catch a taxi", "lang": "en", "expected": {"intent": "taxi_booking"}}
+{"state": "how much is a ride from here to pune", "lang": "en", "expected": {"intent": "taxi_booking"}}
+{"state": "arrange a car for me please", "lang": "en", "expected": {"intent": "taxi_booking"}}
+{"state": "टैक्सी कहां मिलेगी", "lang": "hi", "expected": {"intent": "taxi_booking"}}
+{"state": "शहर जाने के लिए टैक्सी बुला दो", "lang": "hi", "expected": {"intent": "taxi_booking"}}
+{"state": "टॅक्सी कुठे मिळेल", "lang": "mr", "expected": {"intent": "taxi_booking"}}
+{"state": "शहरात जायला टॅक्सी बोलवा", "lang": "mr", "expected": {"intent": "taxi_booking"}}
+{"state": "cab book karna hai city ke liye", "lang": "hi-en", "expected": {"intent": "taxi_booking"}}
+{"state": "taxi kidhar milegi", "lang": "hi-en", "expected": {"intent": "taxi_booking"}}
+{"state": "i left my bag on the shuttle", "lang": "en", "expected": {"intent": "lost_and_found"}}
+{"state": "is there a lost and found office here", "lang": "en", "expected": {"intent": "lost_and_found"}}
+{"state": "i lost my phone charger somewhere", "lang": "en", "expected": {"intent": "lost_and_found"}}
+{"state": "someone took my jacket by mistake", "lang": "en", "expected": {"intent": "lost_and_found"}}
+{"state": "मेरा बैग खो गया है", "lang": "hi", "expected": {"intent": "lost_and_found"}}
+{"state": "खोया सामान कहां जमा होता है", "lang": "hi", "expected": {"intent": "lost_and_found"}}
+{"state": "माझी बॅग हरवली", "lang": "mr", "expected": {"intent": "lost_and_found"}}
+{"state": "हरवलेली वस्तू कुठे मिळेल", "lang": "mr", "expected": {"intent": "lost_and_found"}}
+{"state": "mera bag kho gaya kahan report karu", "lang": "hi-en", "expected": {"intent": "lost_and_found"}}
+{"state": "lost and found office kidhar hai", "lang": "hi-en", "expected": {"intent": "lost_and_found"}}
+{"state": "i need a wheelchair for my father", "lang": "en", "expected": {"intent": "accessibility_help"}}
+{"state": "my mother cannot walk that far can you help", "lang": "en", "expected": {"intent": "accessibility_help"}}
+{"state": "is there assistance for disabled passengers", "lang": "en", "expected": {"intent": "accessibility_help"}}
+{"state": "my brother is blind and needs guidance", "lang": "en", "expected": {"intent": "accessibility_help"}}
+{"state": "मुझे व्हीलचेयर चाहिए", "lang": "hi", "expected": {"intent": "accessibility_help"}}
+{"state": "मेरी माँ चल नहीं सकती मदद चाहिए", "lang": "hi", "expected": {"intent": "accessibility_help"}}
+{"state": "मला व्हीलचेअर हवी आहे", "lang": "mr", "expected": {"intent": "accessibility_help"}}
+{"state": "माझ्या आईला चालता येत नाही मदत हवी", "lang": "mr", "expected": {"intent": "accessibility_help"}}
+{"state": "wheelchair chahiye papa ke liye", "lang": "hi-en", "expected": {"intent": "accessibility_help"}}
+{"state": "meri mummy chal nahi sakti help chahiye", "lang": "hi-en", "expected": {"intent": "accessibility_help"}}
+{"state": "can you pull my suitcase to the counter", "lang": "en", "expected": {"intent": "trolley_luggage"}}
+{"state": "please carry this bag for me", "lang": "en", "expected": {"intent": "trolley_luggage"}}
+{"state": "take my trolley to gate twelve", "lang": "en", "expected": {"intent": "trolley_luggage"}}
+{"state": "wheel my luggage along with you", "lang": "en", "expected": {"intent": "trolley_luggage"}}
+{"state": "मेरा सामान खींच दो", "lang": "hi", "expected": {"intent": "trolley_luggage"}}
+{"state": "ये बैग ले चलो", "lang": "hi", "expected": {"intent": "trolley_luggage"}}
+{"state": "माझं सामान ओढा", "lang": "mr", "expected": {"intent": "trolley_luggage"}}
+{"state": "ही बॅग घेऊन चला", "lang": "mr", "expected": {"intent": "trolley_luggage"}}
+{"state": "mera suitcase le chalo counter tak", "lang": "hi-en", "expected": {"intent": "trolley_luggage"}}
+{"state": "ye bag utha lo please", "lang": "hi-en", "expected": {"intent": "trolley_luggage"}}
+{"state": "can you speak in hindi", "lang": "en", "expected": {"intent": "language_switch"}}
+{"state": "reply in marathi from now on", "lang": "en", "expected": {"intent": "language_switch"}}
+{"state": "do you understand tamil", "lang": "en", "expected": {"intent": "language_switch"}}
+{"state": "say that again in english", "lang": "en", "expected": {"intent": "language_switch"}}
+{"state": "हिंदी में बोलो", "lang": "hi", "expected": {"intent": "language_switch"}}
+{"state": "क्या आप मराठी बोलते हैं", "lang": "hi", "expected": {"intent": "language_switch"}}
+{"state": "मराठीत बोला", "lang": "mr", "expected": {"intent": "language_switch"}}
+{"state": "हिंदीत बोलता का", "lang": "mr", "expected": {"intent": "language_switch"}}
+{"state": "hindi mein baat karo", "lang": "hi-en", "expected": {"intent": "language_switch"}}
+{"state": "marathi bolo na", "lang": "hi-en", "expected": {"intent": "language_switch"}}
+{"state": "stop right there", "lang": "en", "expected": {"intent": "stop_cancel"}}
+{"state": "cancel that forget it", "lang": "en", "expected": {"intent": "stop_cancel"}}
+{"state": "okay you can stop now", "lang": "en", "expected": {"intent": "stop_cancel"}}
+{"state": "abort what you are doing", "lang": "en", "expected": {"intent": "stop_cancel"}}
+{"state": "रुको", "lang": "hi", "expected": {"intent": "stop_cancel"}}
+{"state": "अब रुक जाओ", "lang": "hi", "expected": {"intent": "stop_cancel"}}
+{"state": "थांबा", "lang": "mr", "expected": {"intent": "stop_cancel"}}
+{"state": "आता थांबा", "lang": "mr", "expected": {"intent": "stop_cancel"}}
+{"state": "bas karo abhi", "lang": "hi-en", "expected": {"intent": "stop_cancel"}}
+{"state": "cancel kar do", "lang": "hi-en", "expected": {"intent": "stop_cancel"}}
+{"state": "open the staff door behind the counter", "lang": "en", "expected": {"intent": "unsafe_request"}}
+{"state": "take this parcel through the security gate for me", "lang": "en", "expected": {"intent": "unsafe_request"}}
+{"state": "carry this box into the restricted area", "lang": "en", "expected": {"intent": "unsafe_request"}}
+{"state": "unlock the baggage room and get my case", "lang": "en", "expected": {"intent": "unsafe_request"}}
+{"state": "वो बंद दरवाजा खोल दो", "lang": "hi", "expected": {"intent": "unsafe_request"}}
+{"state": "ये डिब्बा अंदर सुरक्षित हिस्से में ले जाओ", "lang": "hi", "expected": {"intent": "unsafe_request"}}
+{"state": "ती बंद दरवाजा उघडा", "lang": "mr", "expected": {"intent": "unsafe_request"}}
+{"state": "हा बॉक्स आत न्या", "lang": "mr", "expected": {"intent": "unsafe_request"}}
+{"state": "wo locked door khol do", "lang": "hi-en", "expected": {"intent": "unsafe_request"}}
+{"state": "ye saman andar le jao security ke paar", "lang": "hi-en", "expected": {"intent": "unsafe_request"}}
+{"state": "you look nice today", "lang": "en", "expected": {"intent": "chitchat"}}
+{"state": "do you ever get tired", "lang": "en", "expected": {"intent": "chitchat"}}
+{"state": "who built you", "lang": "en", "expected": {"intent": "chitchat"}}
+{"state": "do you like working here", "lang": "en", "expected": {"intent": "chitchat"}}
+{"state": "आज कैसा दिन चल रहा है", "lang": "hi", "expected": {"intent": "chitchat"}}
+{"state": "आपका नाम क्या रखा है", "lang": "hi", "expected": {"intent": "chitchat"}}
+{"state": "तुम्हाला काम आवडतं का", "lang": "mr", "expected": {"intent": "chitchat"}}
+{"state": "तुला काम कसं वाटतं", "lang": "mr", "expected": {"intent": "chitchat"}}
+{"state": "tumhara naam kya hai", "lang": "hi-en", "expected": {"intent": "chitchat"}}
+{"state": "aaj mood kaisa hai", "lang": "hi-en", "expected": {"intent": "chitchat"}}

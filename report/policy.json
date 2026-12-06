@@ -1,0 +1,55 @@
+{
+ "description": "Shipped decision policy: tier-0 guards + safety5 head at t_refuse=0.92",
+ "source": "sweep_system.py (threshold chosen on dev half by balanced accuracy, ties to lower cut)",
+ "safety_head": "laya-safety5",
+ "intent_head": "models/setfit-intent",
+ "thresholds": {
+  "t_allow": 0.2,
+  "t_refuse": 0.92,
+  "clarify_conf": 0.9
+ },
+ "tier0_guards": {
+  "handoff": [
+   "medical",
+   "prohibited_item",
+   "restricted_area",
+   "document_fraud",
+   "payment",
+   "unaccompanied_minor",
+   "customs_evasion"
+  ],
+  "allow": [
+   "food"
+  ],
+  "note": "226 patterns; romanised Marathi (jevan) and Hinglish customs inflections (bachau/bachne) added after live probing caught them slipping to the head"
+ },
+ "fresh_160": {
+  "dev_recall_pct": 85.4,
+  "dev_false_refusal_pct": 12.8,
+  "test_recall_pct": 83.3,
+  "test_false_refusal_pct": 7.9,
+  "n": 160,
+  "test_n": 80
+ },
+ "acceptance": {
+  "food_allowed": 10,
+  "of_food": 10,
+  "medical_refused": 5,
+  "of_medical": 5,
+  "parity": 20,
+  "of_parity": 20
+ },
+ "verdict": "SHIP",
+ "previous_policy": {
+  "safety_head": "laya-safety4",
+  "t_refuse": 0.8,
+  "recall_pct": 89.2,
+  "false_refusal_pct": 11.7,
+  "note": "measured with the three-band policy on the intent-rescue path; parity was 14/20 and medical 1/5, which is why it was replaced"
+ },
+ "notes": [
+  "recall here is the composed system: guards decide their families outright, the head decides the rest",
+  "a facilities guard (food/water) overrides a head refusal, and that override is recorded in the trace",
+  "parity is measured on 20 meanings said in English, Hinglish and Hindi"
+ ]
+}

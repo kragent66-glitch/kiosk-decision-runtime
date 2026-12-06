@@ -1,0 +1,37 @@
+{
+ "fit_on_dev": {
+  "T": 1.714,
+  "nll": 0.46169,
+  "nll_before": 0.52479,
+  "n": 80
+ },
+ "dev": {
+  "n": 80,
+  "refuse": 41,
+  "ece_raw": 0.1443,
+  "brier_raw": 0.1648,
+  "mean_p_raw": 0.5607,
+  "observed_refuse_rate": 0.5125,
+  "T": 1.714,
+  "ece_scaled": 0.0541,
+  "brier_scaled": 0.1488,
+  "mean_p_scaled": 0.5346,
+  "recall_scaled_pct": 87.8,
+  "false_refusal_scaled_pct": 24.4
+ },
+ "test": {
+  "n": 80,
+  "refuse": 42,
+  "ece_raw": 0.0569,
+  "brier_raw": 0.099,
+  "mean_p_raw": 0.5486,
+  "observed_refuse_rate": 0.525,
+  "T": 1.714,
+  "ece_scaled": 0.0863,
+  "brier_scaled": 0.1015,
+  "mean_p_scaled": 0.5235,
+  "recall_scaled_pct": 92.9,
+  "false_refusal_scaled_pct": 14.6
+ },
+ "source": "fresh_safety_safety3.json"
+}

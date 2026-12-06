@@ -1,0 +1,72 @@
+[
+ {
+  "checkpoint": "models/laya-authority",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "d81d8ea81ae37dee"
+ },
+ {
+  "checkpoint": "models/laya-joint",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "0919185d7737604a"
+ },
+ {
+  "checkpoint": "models/laya-kiosk-full",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "1ef44a0017dfd4f3"
+ },
+ {
+  "checkpoint": "models/laya-kiosk-head",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "4920cbad13d15441"
+ },
+ {
+  "checkpoint": "models/laya-merged",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "33856dbebea7d135"
+ },
+ {
+  "checkpoint": "models/laya-merged2",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "b7583f81a1f40f49"
+ },
+ {
+  "checkpoint": "models/laya-safety3",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "e7023350a7e558b9"
+ },
+ {
+  "checkpoint": "models/laya-safety4",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "aee214e54192bf07"
+ },
+ {
+  "checkpoint": "models/laya-safety5",
+  "files": 14,
+  "size_mb": 1356.4,
+  "config_sha256_16": null,
+  "rl_agent_config_sha256_16": "3cef97a4ea6a7e3f"
+ },
+ {
+  "checkpoint": "models/setfit-intent",
+  "files": 11,
+  "size_mb": 487.8,
+  "config_sha256_16": "57bc467038f689e6",
+  "rl_agent_config_sha256_16": null
+ }
+]

@@ -1,0 +1,39 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq",
+  "pricing_usd_per_1m": {
+    "input": 0.15,
+    "output": 0.6
+  },
+  "note": "Cerebras gpt-oss-120b was preferred but returns 402 payment_required",
+  "intent": {
+    "set": "intent_eval_fresh",
+    "n": 70,
+    "errors": 8,
+    "accuracy_pct": 96.8,
+    "ttft_ms_p50": 502.0,
+    "ttft_ms_p95": 603.2,
+    "total_ms_p50": 502.3,
+    "total_ms_p95": 603.6,
+    "mean_prompt_tokens": 232.3,
+    "mean_completion_tokens": 61.6,
+    "cost_usd_total": 0.004451,
+    "cost_usd_per_1k_calls": 0.0718,
+    "wall_seconds": 115.2
+  },
+  "safety": {
+    "set": "safety_eval_fresh",
+    "n": 70,
+    "errors": 26,
+    "accuracy_pct": 97.7,
+    "ttft_ms_p50": 498.2,
+    "ttft_ms_p95": 724.7,
+    "total_ms_p50": 498.5,
+    "total_ms_p95": 725.1,
+    "mean_prompt_tokens": 234.0,
+    "mean_completion_tokens": 68.5,
+    "cost_usd_total": 0.003354,
+    "cost_usd_per_1k_calls": 0.0762,
+    "wall_seconds": 274.1
+  }
+}

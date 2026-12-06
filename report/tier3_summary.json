@@ -1,0 +1,87 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq",
+  "pricing_usd_per_1m": {
+    "input": 0.15,
+    "output": 0.6,
+    "cached_input": 0.075
+  },
+  "provider_notes": {
+    "cerebras": "gpt-oss-120b returns 402 payment_required - no credit on the account",
+    "groq_free_tier": "30 req/min, 1000 req/day - the binding constraint on eval size"
+  },
+  "runs": [
+    {
+      "name": "v1 buggy",
+      "source_log": "/tmp/tier3_full.log",
+      "valid": false,
+      "why_invalid": "reasoning tokens exhausted max_tokens=110 so JSON never closed, and unparseable output was scored as REFUSE. 72.0%/56.9% was an artifact of the harness, not the model.",
+      "intent": {
+        "accuracy_pct": 72.0,
+        "n": 118,
+        "errors": 12
+      },
+      "safety": {
+        "accuracy_pct": 56.9,
+        "n": 137,
+        "errors": 23
+      }
+    },
+    {
+      "name": "full sets",
+      "source_log": "/tmp/tier3_v2.log",
+      "valid": true,
+      "intent": {
+        "accuracy_pct": 97.0,
+        "n": 100,
+        "errors": 30,
+        "total_ms_p50": 465.8,
+        "total_ms_p95": 586.2,
+        "ttft_ms_p50": 465.5,
+        "cost_usd_per_1k_calls": 0.0707
+      },
+      "safety": {
+        "accuracy_pct": 85.1,
+        "n": 114,
+        "errors": 46,
+        "total_ms_p50": 470.0,
+        "total_ms_p95": 694.5,
+        "ttft_ms_p50": 469.7,
+        "cost_usd_per_1k_calls": 0.0796
+      },
+      "note": "two evals shared the free-tier quota, hence the high error counts"
+    },
+    {
+      "name": "sample70 paced",
+      "source_log": "/tmp/tier3_clean.log",
+      "valid": true,
+      "intent": {
+        "accuracy_pct": 96.8,
+        "n": 62,
+        "errors": 8,
+        "total_ms_p50": 502.3,
+        "total_ms_p95": 603.6,
+        "cost_usd_per_1k_calls": 0.0718
+      },
+      "safety": {
+        "accuracy_pct": 97.7,
+        "n": 44,
+        "errors": 26,
+        "total_ms_p50": 498.5,
+        "total_ms_p95": 725.1,
+        "cost_usd_per_1k_calls": 0.0762
+      },
+      "note": "safety n=44 of 70 attempted; 26 rate-limit failures make this a wide CI"
+    }
+  ],
+  "conclusion": {
+    "intent": "tier 3 is decisively better: 96.8-97.0% across two samples vs 80.8% local",
+    "safety": "INCONCLUSIVE: 85.1% (n=114) and 97.7% (n=44) disagree by 12 points because 23-37% of calls failed on quota. The local head's 85.6% is measured on all 160 rows with no missing data, so there is no evidence tier 3 is better and it is 4x slower and costs money.",
+    "local_baseline": {
+      "intent_accuracy_pct": 80.8,
+      "intent_n": 130,
+      "safety_accuracy_pct": 85.6,
+      "safety_n": 160
+    }
+  }
+}

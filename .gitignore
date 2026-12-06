@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+.env
+video/raw2/
+video/work*/
+video/raw/
+checkpoints/
+cache/
+debug/

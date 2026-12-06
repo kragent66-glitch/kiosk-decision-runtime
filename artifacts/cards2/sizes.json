@@ -1,0 +1,62 @@
+{
+ "band_beat_voice_in": [
+  1920,
+  214
+ ],
+ "band_beat_voice_out": [
+  1920,
+  214
+ ],
+ "band_beat_stages": [
+  1920,
+  214
+ ],
+ "band_beat_refuse": [
+  1920,
+  214
+ ],
+ "band_beat_medical": [
+  1920,
+  214
+ ],
+ "band_beat_stop": [
+  1920,
+  214
+ ],
+ "band_beat_hinglish": [
+  1920,
+  214
+ ],
+ "band_beat_marathi": [
+  1920,
+  214
+ ],
+ "band_gloss_hi": [
+  1920,
+  214
+ ],
+ "band_gloss_food": [
+  1920,
+  214
+ ],
+ "band_gloss_gate": [
+  1920,
+  214
+ ],
+ "band_gloss_wash": [
+  1920,
+  214
+ ],
+ "hook": [
+  1180,
+  300
+ ],
+ "title": [
+  1100,
+  380
+ ],
+ "end": [
+  1180,
+  470
+ ]
+}

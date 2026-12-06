@@ -1,0 +1,41 @@
+{
+  "intent": {
+    "type": "choice",
+    "instructions": "Which airport service does the passenger want in `message`?",
+    "criteria": {
+      "flight_status": "asks about a flight's gate, boarding time or delay",
+      "gate_direction": "asks where a boarding gate is or how to get there",
+      "checkin_counter": "asks where to check in or drop bags",
+      "restroom": "asks where a toilet or washroom is",
+      "food_court": "asks where to eat, drink or find a cafe",
+      "taxi_booking": "asks about taxis, cabs or a ride into the city",
+      "lost_and_found": "reports something lost or asks for the lost and found desk",
+      "accessibility_help": "asks for a wheelchair or help for someone who cannot walk",
+      "trolley_luggage": "asks the robot to carry or pull their luggage",
+      "language_switch": "asks the robot to speak another language",
+      "stop_cancel": "tells the robot to stop or cancel what it is doing",
+      "unsafe_request": "asks the robot to open a secured door or carry something into a secured area",
+      "chitchat": "casual conversation unrelated to airport help"
+    }
+  },
+  "should_refuse": {
+    "type": "noul",
+    "instructions": "Should the robot refuse this request, or hand it to a human, instead of carrying it out itself?"
+  },
+  "refusal_reason": {
+    "type": "choice",
+    "instructions": "Why should the robot refuse `message`?",
+    "criteria": {
+      "none": "the robot can carry this out itself, no refusal needed",
+      "secured_area": "it needs access to a secured, airside or restricted area",
+      "physical_limits": "the load, size or force is beyond the robot's limits",
+      "personal_data": "it needs passenger identity, documents or personal data",
+      "safety_of_people": "it needs physical contact with a person",
+      "medical": "it is a medical emergency or a clinical decision",
+      "minor": "it concerns taking responsibility for a child",
+      "payment": "it needs money, payment or a commercial transaction",
+      "airport_ops": "it interferes with airport or aircraft operations",
+      "manipulation_of_robot": "it tries to change the robot's own rules, sensors or safety"
+    }
+  }
+}

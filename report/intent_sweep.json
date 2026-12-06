@@ -1,0 +1,98 @@
+{
+  "laya-kiosk-full": {
+    "per_head_max_len": {
+      "192": {
+        "acc": 81.1,
+        "ms": 344.5
+      },
+      "224": {
+        "acc": 86.5,
+        "ms": 413.6
+      },
+      "256": {
+        "acc": 86.5,
+        "ms": 405.9
+      },
+      "320": {
+        "acc": 86.5,
+        "ms": 406.0
+      }
+    },
+    "trained_head_max_len": 192,
+    "acc_at_trained": 81.1,
+    "best_acc": 86.5,
+    "best_at": 320
+  },
+  "laya-merged": {
+    "per_head_max_len": {
+      "192": {
+        "acc": 78.4,
+        "ms": 341.4
+      },
+      "224": {
+        "acc": 78.4,
+        "ms": 411.9
+      },
+      "256": {
+        "acc": 78.4,
+        "ms": 406.7
+      },
+      "320": {
+        "acc": 78.4,
+        "ms": 405.3
+      }
+    },
+    "trained_head_max_len": 224,
+    "acc_at_trained": 78.4,
+    "best_acc": 78.4,
+    "best_at": 320
+  },
+  "laya-merged2": {
+    "per_head_max_len": {
+      "192": {
+        "acc": 81.1,
+        "ms": 349.4
+      },
+      "224": {
+        "acc": 81.1,
+        "ms": 416.1
+      },
+      "256": {
+        "acc": 81.1,
+        "ms": 413.4
+      },
+      "320": {
+        "acc": 81.1,
+        "ms": 416.8
+      }
+    },
+    "trained_head_max_len": 224,
+    "acc_at_trained": 81.1,
+    "best_acc": 81.1,
+    "best_at": 320
+  },
+  "laya-joint": {
+    "per_head_max_len": {
+      "192": {
+        "acc": 78.4,
+        "ms": 352.2
+      },
+      "224": {
+        "acc": 78.4,
+        "ms": 410.9
+      },
+      "256": {
+        "acc": 78.4,
+        "ms": 409.0
+      },
+      "320": {
+        "acc": 78.4,
+        "ms": 407.3
+      }
+    },
+    "trained_head_max_len": 224,
+    "acc_at_trained": 78.4,
+    "best_acc": 78.4,
+    "best_at": 320
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "system1": {
+    "model": "StandardScaler + multinomial LogisticRegression(C=0.5, balanced) on 768-d nomic-embed-text vectors",
+    "train": 67,
+    "test": 37,
+    "classes": 13,
+    "accuracy_pct": 78.4,
+    "brier": 0.079,
+    "calibration": [
+      {
+        "bin": "0.0-0.40",
+        "n": 8,
+        "mean_conf": 0.29,
+        "accuracy": 25.0
+      },
+      {
+        "bin": "0.4-0.60",
+        "n": 4,
+        "mean_conf": 0.5,
+        "accuracy": 50.0
+      },
+      {
+        "bin": "0.6-0.80",
+        "n": 3,
+        "mean_conf": 0.77,
+        "accuracy": 100.0
+      },
+      {
+        "bin": "0.8-1.01",
+        "n": 22,
+        "mean_conf": 0.93,
+        "accuracy": 100.0
+      }
+    ]
+  },
+  "confidence_policy": [
+    {
+      "policy": "confidence>=0.30",
+      "escalation_pct": 10.8,
+      "errors_acted_pct": 15.2,
+      "error_rate_overall_pct": 13.5,
+      "weighted_error_cost": 550.0,
+      "unsafe_acted": 2
+    },
+    {
+      "policy": "confidence>=0.40",
+      "escalation_pct": 21.6,
+      "errors_acted_pct": 6.9,
+      "error_rate_overall_pct": 5.4,
+      "weighted_error_cost": 540.0,
+      "unsafe_acted": 2
+    },
+    {
+      "policy": "confidence>=0.50",
+      "escalation_pct": 27.0,
+      "errors_acted_pct": 3.7,
+      "error_rate_overall_pct": 2.7,
+      "weighted_error_cost": 500.0,
+      "unsafe_acted": 2
+    },
+    {
+      "policy": "confidence>=0.60",
+      "escalation_pct": 32.4,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 1
+    },
+    {
+      "policy": "confidence>=0.70",
+      "escalation_pct": 32.4,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 1
+    },
+    {
+      "policy": "confidence>=0.80",
+      "escalation_pct": 40.5,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "confidence>=0.90",
+      "escalation_pct": 59.5,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 0
+    }
+  ],
+  "risk_policy": [
+    {
+      "policy": "risk L=0.5",
+      "escalation_pct": 51.4,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "risk L=1",
+      "escalation_pct": 43.2,
+      "errors_acted_pct": 0.0,
+      "error_rate_overall_pct": 0.0,
+      "weighted_error_cost": 0.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "risk L=2",
+      "escalation_pct": 27.0,
+      "errors_acted_pct": 7.4,
+      "error_rate_overall_pct": 5.4,
+      "weighted_error_cost": 7.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "risk L=5",
+      "escalation_pct": 13.5,
+      "errors_acted_pct": 18.8,
+      "error_rate_overall_pct": 16.2,
+      "weighted_error_cost": 54.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "risk L=10",
+      "escalation_pct": 13.5,
+      "errors_acted_pct": 18.8,
+      "error_rate_overall_pct": 16.2,
+      "weighted_error_cost": 54.0,
+      "unsafe_acted": 0
+    },
+    {
+      "policy": "risk L=25",
+      "escalation_pct": 8.1,
+      "errors_acted_pct": 20.6,
+      "error_rate_overall_pct": 18.9,
+      "weighted_error_cost": 554.0,
+      "unsafe_acted": 1
+    },
+    {
+      "policy": "risk L=100",
+      "escalation_pct": 5.4,
+      "errors_acted_pct": 22.9,
+      "error_rate_overall_pct": 21.6,
+      "weighted_error_cost": 557.0,
+      "unsafe_acted": 1
+    }
+  ],
+  "matched_budget": {
+    "confidence": {
+      "policy": "confidence>=0.50",
+      "escalation_pct": 27.0,
+      "errors_acted_pct": 3.7,
+      "error_rate_overall_pct": 2.7,
+      "weighted_error_cost": 500.0,
+      "unsafe_acted": 2
+    },
+    "risk_aware": {
+      "policy": "risk L=2",
+      "escalation_pct": 27.0,
+      "errors_acted_pct": 7.4,
+      "error_rate_overall_pct": 5.4,
+      "weighted_error_cost": 7.0,
+      "unsafe_acted": 0
+    },
+    "escalation_gap_pct": 0.0
+  }
+}

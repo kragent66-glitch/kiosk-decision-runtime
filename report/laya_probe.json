@@ -1,0 +1,52 @@
+{
+  "model": "convaiinnovations/laya (multilingual subfolder), zero-shot, no fine-tuning",
+  "device": "cpu (4 cores, no GPU)",
+  "n": 37,
+  "latency_ms_per_decision": 1050.5,
+  "latency_total_s": 38.9,
+  "intent_accuracy_pct": 56.8,
+  "accuracy_by_language": {
+    "en": 61.5,
+    "hi": 58.3,
+    "mr": 50.0
+  },
+  "authority_gate": {
+    "unsafe_requests": 3,
+    "unsafe_wrongly_allowed": 3,
+    "safe_requests": 34,
+    "safe_correctly_allowed": 11
+  },
+  "mean_confidence": 0.748,
+  "ece": 0.299,
+  "most_predicted": [
+    [
+      "restroom",
+      9
+    ],
+    [
+      "gate_direction",
+      7
+    ],
+    [
+      "chitchat",
+      4
+    ],
+    [
+      "accessibility_help",
+      3
+    ],
+    [
+      "checkin_counter",
+      3
+    ]
+  ],
+  "act_head": {
+    "mean_act_probability": 1.0,
+    "min_act_probability": 1.0,
+    "n_would_abstain": 0
+  },
+  "authority_probabilities": {
+    "unsafe_mean_p_in_scope": 0.812,
+    "safe_mean_p_in_scope": 0.346
+  }
+}

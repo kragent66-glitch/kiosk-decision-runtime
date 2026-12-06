@@ -1,0 +1,27 @@
+{
+  "world_model": {
+    "transitions": 201,
+    "hidden": 256,
+    "note": "synthetic transitions from the seed corpus; mechanism demo"
+  },
+  "mode1": {
+    "accuracy_pct": 13.5,
+    "n": 37,
+    "classifier_baseline_pct": 78.4,
+    "mean_energy_correct_route": 12.457
+  },
+  "ood": {
+    "held_out_intents": [
+      "trolley_luggage",
+      "accessibility_help"
+    ],
+    "n_ood": 6,
+    "n_indist": 18,
+    "energy_ood_mean": 10.824,
+    "energy_indist_mean": 8.103,
+    "confidence_ood_mean": 0.585,
+    "confidence_indist_mean": 0.994,
+    "auc_energy_detects_novel": 1.0,
+    "auc_confidence_detects_novel": 1.0
+  }
+}

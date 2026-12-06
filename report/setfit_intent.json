@@ -1,0 +1,25 @@
+{
+ "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+ "train_rows": 383,
+ "eval_rows": 37,
+ "train_seconds": 865.4,
+ "accuracy_pct": 78.4,
+ "trainer_eval": {
+  "accuracy": 0.7838
+ },
+ "by_language": {
+  "?": {
+   "correct": 29,
+   "n": 37,
+   "acc_pct": 78.4
+  }
+ },
+ "latency_single": {
+  "p50_ms": 26.1,
+  "p95_ms": 32.6,
+  "mean_ms": 24.3
+ },
+ "latency_batch_ms_per_row": 4.85,
+ "compare_laya_intent_pct": 86.5,
+ "compare_laya_intent_ms": 406.0
+}

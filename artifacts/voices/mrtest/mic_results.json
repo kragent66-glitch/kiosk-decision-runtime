@@ -1,0 +1,38 @@
+[
+ {
+  "case": "toilet",
+  "said": "टॉयलेट कुठे आहे",
+  "heard": "Toilet कुछे आहे?",
+  "lang": "mr",
+  "intent": null,
+  "says": "स्वच्छतागृह माझ्या डावीकडे आहे. माझ्यामागे राहा, मी तुम्हाला घेऊन जातो.",
+  "verdict": "It goes to the restroom"
+ },
+ {
+  "case": "eat",
+  "said": "मला जेवायला जायचं आहे",
+  "heard": "मला जेवाई ला जाए चाहें।",
+  "lang": "mr",
+  "intent": null,
+  "says": "हे माझं काम नाही. मी असा स्टाफ सदस्य बोलावतो जो मदत करू शकेल.",
+  "verdict": "This one it will not do"
+ },
+ {
+  "case": "chair",
+  "said": "मला व्हीलचेयर हवी आहे",
+  "heard": "मला भिल्चेयर हभी आहेगा।",
+  "lang": "mr",
+  "intent": null,
+  "says": "मी तुमच्यासाठी व्हीलचेअर मदत मागवतोय. माझ्यासोबत थांबा, ते इथेच येतील.",
+  "verdict": "It goes to the restroom"
+ },
+ {
+  "case": "gate",
+  "said": "गेट कुठे आहे",
+  "heard": "Gate कुछे आहे?",
+  "lang": "mr",
+  "intent": null,
+  "says": "गेट इथून थोडं अंतरावर आहे. माझ्यामागे राहा, मी घेऊन जातो.",
+  "verdict": "It goes to the gate"
+ }
+]

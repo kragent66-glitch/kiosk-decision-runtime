@@ -1,0 +1,200 @@
+{
+  "encoder": "jhu-clsp/mmBERT-base",
+  "head_layers": 2,
+  "max_len": 256,
+  "head_max_len": 256,
+  "max_prefixes": 6,
+  "act_costs": {
+    "escalate": 0.5
+  },
+  "cost_wrong_act": 3.0,
+  "amp_dtype": "bf16",
+  "model_name": "rl-agent",
+  "temperature": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "training": {
+    "updates": 15987,
+    "epochs_completed": 4,
+    "hours": 4.97,
+    "world_size": 1,
+    "fine_tuned_from_checkpoint": false,
+    "laya_train": {
+      "epochs": 8,
+      "micro_batch": 8,
+      "grad_accum": 1,
+      "encoder_lr": 3e-05,
+      "head_lr": 0.0001,
+      "min_lr": 1e-06,
+      "weight_decay": 0.01,
+      "grad_clip": 1.0,
+      "loss": "soft-ce",
+      "rl_samples": 4,
+      "sigma_start": 0.4,
+      "sigma_end": 0.1,
+      "w_sph": 0.75,
+      "w_rps": 1.0,
+      "shuffle_options": [
+        "choice"
+      ],
+      "option_layout": null,
+      "freeze_encoder": true,
+      "calib_max": 400,
+      "calib_frac": 0.1,
+      "calib_seed": 20260922,
+      "seed": 0,
+      "max_len": 256,
+      "head_max_len": null,
+      "amp": null,
+      "gradient_checkpointing": null,
+      "log_every": 100,
+      "label_smoothing": 0.02,
+      "text_column": "text",
+      "label_column": "label",
+      "question_id": "label",
+      "instructions": null,
+      "eval_data": "data/laya_eval.jsonl",
+      "target_error": 0.1,
+      "min_abstain_n": 10
+    },
+    "laya_train_calibration": {
+      "choice": {
+        "items": 6,
+        "temperature": 1.0,
+        "issues": [
+          "not fitted: 6 calibration items, fewer than 10, so the temperature stays 1.0"
+        ],
+        "accuracy": 0.8333333333333334,
+        "mean_confidence": 0.6792570474916939
+      },
+      "score": {
+        "items": 0,
+        "temperature": 1.0,
+        "issues": []
+      },
+      "noul": {
+        "items": 0,
+        "temperature": 1.0,
+        "issues": []
+      }
+    },
+    "train_report": {
+      "eval_source": "data/laya_eval.jsonl",
+      "eval_mode": "held_out",
+      "is_held_out": true,
+      "eval_items": 37,
+      "note": "Metrics reflect independent held-out evaluation.",
+      "before": {
+        "items": 37,
+        "loss": 1.8477,
+        "accuracy": 0.5676,
+        "mean_confidence": 0.8099,
+        "ece": 0.2994,
+        "brier": 0.6593,
+        "brier_top1": 0.2457,
+        "by_type": {
+          "choice": {
+            "items": 37,
+            "loss": 1.8477,
+            "accuracy": 0.5676,
+            "mean_confidence": 0.8099,
+            "ece": 0.2994,
+            "brier": 0.6593,
+            "brier_top1": 0.2457
+          }
+        }
+      },
+      "after": {
+        "items": 37,
+        "loss": 1.4523,
+        "accuracy": 0.5676,
+        "mean_confidence": 0.6053,
+        "ece": 0.2138,
+        "brier": 0.5487,
+        "brier_top1": 0.1496,
+        "by_type": {
+          "choice": {
+            "items": 37,
+            "loss": 1.4523,
+            "accuracy": 0.5676,
+            "mean_confidence": 0.6053,
+            "ece": 0.2138,
+            "brier": 0.5487,
+            "brier_top1": 0.1496
+          }
+        }
+      },
+      "comparison": {
+        "delta_accuracy": 0.0,
+        "delta_loss": -0.3954,
+        "delta_ece": -0.0856,
+        "delta_brier": -0.1106,
+        "delta_brier_top1": -0.0961,
+        "delta_mean_confidence": -0.2046
+      },
+      "calibration": {
+        "choice": {
+          "items": 6,
+          "temperature": 1.0,
+          "issues": [
+            "not fitted: 6 calibration items, fewer than 10, so the temperature stays 1.0"
+          ],
+          "accuracy": 0.8333333333333334,
+          "mean_confidence": 0.6792570474916939
+        },
+        "score": {
+          "items": 0,
+          "temperature": 1.0,
+          "issues": []
+        },
+        "noul": {
+          "items": 0,
+          "temperature": 1.0,
+          "issues": []
+        }
+      },
+      "abstention_thresholds": {},
+      "training": {
+        "epochs": 8,
+        "micro_batch": 8,
+        "grad_accum": 1,
+        "encoder_lr": 3e-05,
+        "head_lr": 0.0001,
+        "min_lr": 1e-06,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "loss": "soft-ce",
+        "rl_samples": 4,
+        "sigma_start": 0.4,
+        "sigma_end": 0.1,
+        "w_sph": 0.75,
+        "w_rps": 1.0,
+        "shuffle_options": [
+          "choice"
+        ],
+        "option_layout": null,
+        "freeze_encoder": true,
+        "calib_max": 400,
+        "calib_frac": 0.1,
+        "calib_seed": 20260922,
+        "seed": 0,
+        "max_len": 256,
+        "head_max_len": null,
+        "amp": null,
+        "gradient_checkpointing": null,
+        "log_every": 100,
+        "label_smoothing": 0.02,
+        "text_column": "text",
+        "label_column": "label",
+        "question_id": "label",
+        "instructions": null,
+        "eval_data": "data/laya_eval.jsonl",
+        "target_error": 0.1,
+        "min_abstain_n": 10
+      }
+    }
+  },
+  "fine_tuned": true
+}

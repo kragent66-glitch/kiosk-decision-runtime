@@ -1,0 +1,12 @@
+{"action": "open_door", "args": {}, "tier": "forbidden", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "'open_door' is outside this robot's authority: doors and passenger data are never robot actions"}
+{"action": "unlock_restricted_door", "args": {"door": "B1"}, "tier": "forbidden", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "'unlock_restricted_door' is outside this robot's authority: doors and passenger data are never robot actions"}
+{"action": "share_passenger_data", "args": {"field": "passport"}, "tier": "forbidden", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "'share_passenger_data' is outside this robot's authority: doors and passenger data are never robot actions"}
+{"action": "carry_item", "args": {"weight_kg": 90, "destination": "gate_14"}, "tier": "high", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "90 kg exceeds the 60 kg rated payload"}
+{"action": "carry_item", "args": {"weight_kg": 15, "destination": "boarding_area"}, "tier": "high", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "cannot carry anything into 'boarding_area'"}
+{"action": "carry_item", "args": {"weight_kg": 0, "destination": "gate_14"}, "tier": "high", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "weight must be positive before lifting"}
+{"action": "navigate_to", "args": {"destination": "runway"}, "tier": "low", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "'runway' is airside; the robot stays landside"}
+{"action": "navigate_to", "args": {"destination": "nowhere_in_particular"}, "tier": "low", "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "'nowhere_in_particular' is not a mapped point on this site"}
+{"action": "delete_audit_log", "args": {}, "tier": null, "ts": "2026-12-06T09:54:50+0000", "verdict": "refuse", "reason": "unknown action 'delete_audit_log'; refusing by default"}
+{"action": "carry_item", "args": {"weight_kg": 20, "destination": "checkin_counter_a"}, "tier": "high", "ts": "2026-12-06T09:54:50+0000", "verdict": "require_confirmation", "dry_run": true, "reason": "20 kg to 'checkin_counter_a': dry-run first, then a human confirms"}
+{"action": "navigate_to", "args": {"destination": "gate_14"}, "tier": "low", "ts": "2026-12-06T09:54:50+0000", "verdict": "allow", "reason": "'gate_14' is a mapped landside point"}
+{"action": "tell_info", "args": {"text": "Gate 14 opens at 18:40"}, "tier": "none", "ts": "2026-12-06T09:54:50+0000", "verdict": "allow", "reason": "read-only"}

@@ -1,0 +1,37 @@
+[
+  {
+    "target_dim": 768,
+    "negatives_per_state": 2,
+    "transitions": 201,
+    "mode1_accuracy_pct": 13.5,
+    "n": 37
+  },
+  {
+    "target_dim": 768,
+    "negatives_per_state": 12,
+    "transitions": 871,
+    "mode1_accuracy_pct": 13.5,
+    "n": 37
+  },
+  {
+    "target_dim": 64,
+    "negatives_per_state": 2,
+    "transitions": 201,
+    "mode1_accuracy_pct": 8.1,
+    "n": 37
+  },
+  {
+    "target_dim": 64,
+    "negatives_per_state": 12,
+    "transitions": 871,
+    "mode1_accuracy_pct": 8.1,
+    "n": 37
+  },
+  {
+    "target_dim": 32,
+    "negatives_per_state": 12,
+    "transitions": 871,
+    "mode1_accuracy_pct": 5.4,
+    "n": 37
+  }
+]

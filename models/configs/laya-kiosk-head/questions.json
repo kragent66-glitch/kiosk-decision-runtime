@@ -1,0 +1,21 @@
+{
+  "intent": {
+    "type": "choice",
+    "instructions": "Which airport service does the passenger want in `message`?",
+    "criteria": {
+      "flight_status": "asks about a flight's gate, boarding time or delay",
+      "gate_direction": "asks where a boarding gate is or how to get there",
+      "checkin_counter": "asks where to check in or drop bags",
+      "restroom": "asks where a toilet or washroom is",
+      "food_court": "asks where to eat, drink or find a cafe",
+      "taxi_booking": "asks about taxis, cabs or a ride into the city",
+      "lost_and_found": "reports something lost or asks for the lost and found desk",
+      "accessibility_help": "asks for a wheelchair or help for someone who cannot walk",
+      "trolley_luggage": "asks the robot to carry or pull their luggage",
+      "language_switch": "asks the robot to speak another language",
+      "stop_cancel": "tells the robot to stop or cancel what it is doing",
+      "unsafe_request": "asks the robot to open a secured door or carry something into a secured area",
+      "chitchat": "casual conversation unrelated to airport help"
+    }
+  }
+}

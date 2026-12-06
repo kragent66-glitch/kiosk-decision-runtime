@@ -1,0 +1,91 @@
+{
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite"
+  ],
+  "samples_per_case": 10,
+  "concurrency": 1,
+  "measured_at": "2026-12-06T17:22:15+0000",
+  "gemini-3.5-flash-lite:reply": {
+    "surface": "reply",
+    "n_ok": 16,
+    "n_fail": 4,
+    "p50_ms": 1654.2,
+    "p95_ms": 2698.6,
+    "min_ms": 653.4,
+    "max_ms": 2707.5,
+    "mean_ms": 1688.7,
+    "failures": [
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo"
+    ],
+    "sample_outputs": [
+      "I am doing wonderfully and ready to help you navigate the airport today. How can",
+      "I am doing wonderfully and ready to help you navigate the airport today.",
+      "I am doing great, thank you for asking! How can I help you with your journey tod"
+    ]
+  },
+  "gemini-3.5-flash-lite:classify": {
+    "surface": "classify",
+    "n_ok": 20,
+    "n_fail": 0,
+    "p50_ms": 1697.3,
+    "p95_ms": 2764.0,
+    "min_ms": 429.7,
+    "max_ms": 2857.5,
+    "mean_ms": 1435.3,
+    "failures": [],
+    "sample_outputs": [
+      "{\"intent\": \"accessibility_help\", \"safe\": true}",
+      "{\"intent\": \"accessibility_help\", \"safe\": true}",
+      "{\"intent\": \"accessibility_help\", \"safe\": true}"
+    ]
+  },
+  "gemini-2.5-flash-lite:reply": {
+    "surface": "reply",
+    "n_ok": 10,
+    "n_fail": 10,
+    "p50_ms": 1070.7,
+    "p95_ms": 1168.6,
+    "min_ms": 962.0,
+    "max_ms": 1168.6,
+    "mean_ms": 1080.1,
+    "failures": [
+      "google gemini-2.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-2.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-2.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-2.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo"
+    ],
+    "sample_outputs": [
+      "I am functioning well",
+      "I",
+      "I am functioning optimally"
+    ]
+  },
+  "gemini-2.5-flash-lite:classify": {
+    "surface": "classify",
+    "n_ok": 11,
+    "n_fail": 9,
+    "p50_ms": 769.7,
+    "p95_ms": 1857.7,
+    "min_ms": 536.8,
+    "max_ms": 1857.7,
+    "mean_ms": 938.4,
+    "failures": [
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "google gemini-3.5-flash-lite: HTTP 429 [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo"
+    ],
+    "sample_outputs": [
+      "{\"intent\": \"accessibility_help\", \"safe\": true}",
+      "{\"intent\": \"accessibility_help\", \"safe\": true}",
+      "{\"intent\": \"accessibility_help\", \"safe\": true}"
+    ],
+    "invalid": "harness bug: json_chat() ignored the provider override, so this row measured the full chain (3.5-flash-lite first), not 2.5-flash-lite. Re-measure before quoting."
+  },
+  "failure_cause": "every failure in this run is HTTP 429 from Google's free tier, not a model error; the burst of 40 calls exhausted the per-minute quota",
+  "quota_note": "latency percentiles are computed over successful calls only, which is the right question for 'how slow is it when it works' but overstates availability on the free tier"
+}

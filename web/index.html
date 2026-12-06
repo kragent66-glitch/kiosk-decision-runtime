@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the robot · terminal assistant</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base:#070706; --panel:#0d0d0b; --raised:#121210;
+    --gold:#e3b341; --gold-hi:#f0c76a; --gold-dim:rgba(227,179,65,.14);
+    --txt:#f2efe7; --muted:#b4aea0; --faint:#7d776b;
+    --line:rgba(255,255,255,.07); --line-hi:rgba(227,179,65,.28);
+    --ok:#4ade80; --warn:#e8b04b; --bad:#e2705f;
+    --serif:"Instrument Serif",Georgia,serif;
+    --sans:Inter,system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --shadow:0 40px 90px -40px rgba(0,0,0,.9);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--base); color:var(--txt); font-family:var(--sans);
+    font-weight:300; line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding:34px clamp(16px,3vw,44px) 60px; position:relative; overflow-x:hidden;
+  }
+  /* film grain: 5% overlay, never a texture you notice, only one you would miss */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:60; opacity:.05;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .glow{
+    position:fixed; width:760px; height:760px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,rgba(227,179,65,.11),transparent 62%);
+    top:-260px; left:38%; z-index:0;
+  }
+  header.top{
+    position:relative; z-index:2; display:flex; gap:26px; align-items:flex-end;
+    justify-content:space-between; flex-wrap:wrap;
+    border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:26px;
+  }
+  h1{
+    font-family:var(--serif); font-weight:400; font-size:clamp(34px,5vw,58px);
+    line-height:.95; margin:0 0 8px; letter-spacing:-.02em;
+  }
+  h1 em{font-style:italic; color:var(--gold); }
+  .lede{margin:0; max-width:44ch; color:var(--muted); font-size:14.5px}
+  .facts{display:flex; gap:22px; flex-wrap:wrap}
+  .fact{min-width:0}
+  .fact{display:flex; flex-direction:column; justify-content:flex-end}
+  .fact label{
+    display:block; font:500 11px/1 var(--mono); letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:6px; white-space:nowrap;
+  }
+  .fact b{font-family:var(--mono); font-size:13px; font-weight:500; color:var(--txt); letter-spacing:0}
+  .fact b.gold{color:var(--gold)}
+  .fact b.live{color:var(--ok)}
+
+  .grid{
+    position:relative; z-index:2; display:grid; gap:26px;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start;
+  }
+  @media (max-width:1020px){ .grid{grid-template-columns:minmax(0,1fr)} }
+
+  /* ---------- stage ---------- */
+  .stagecol{display:flex; flex-direction:column; gap:14px; min-width:0}
+  .stage{
+    position:relative; border:1px solid rgba(255,255,255,.06); border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(227,179,65,.07), transparent 60%),
+      linear-gradient(180deg,#0e0e0c,#080807);
+    box-shadow:var(--shadow);
+    aspect-ratio:16/10; min-height:300px;
+  }
+  @media (max-width:1020px){ .stage{aspect-ratio:4/3; min-height:260px} }
+  #robotcanvas{display:block; width:100%; height:100%}
+  .plate{
+    position:absolute; top:14px; left:16px; display:flex; align-items:center; gap:10px;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .plate .name{color:var(--txt)}
+  .plate .state{
+    color:var(--gold); border:1px solid var(--line-hi); border-radius:999px;
+    padding:3px 9px; background:rgba(227,179,65,.07);
+  }
+  .plate .state.moving{color:var(--ok); border-color:rgba(74,222,128,.34); background:rgba(74,222,128,.07)}
+  .plate .state.stop{color:var(--bad); border-color:rgba(226,112,95,.4); background:rgba(226,112,95,.08)}
+  .subs{
+    position:absolute; left:0; right:0; bottom:0; padding:52px 22px 20px;
+    background:linear-gradient(0deg,rgba(7,7,6,.94),rgba(7,7,6,.55) 55%,transparent);
+    min-height:104px; display:flex; align-items:flex-end;
+  }
+  .subline{
+    font-size:clamp(14px,1.6vw,17px); line-height:1.4; color:var(--txt); margin:0;
+    opacity:0; transform:translateY(5px); transition:opacity .18s, transform .18s;
+    font-weight:300;
+  }
+  .subline.on{opacity:1; transform:none}
+  .subline.mcp{font-family:var(--mono); font-size:12.5px; color:var(--gold)}
+  .subline.state{color:var(--muted); font-style:italic}
+  .subline.say{font-family:var(--serif); font-size:clamp(16px,2vw,21px); color:var(--txt)}
+  .cap{
+    position:absolute; top:42px; left:16px; right:16px; max-width:min(78%,560px);
+    font:11px/1.5 var(--mono); color:var(--faint); text-align:left;
+    padding-left:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .cap b{color:var(--gold); font-weight:500}
+
+  /* ---------- ask bar ---------- */
+  .ask{
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    border:1px solid var(--line); border-radius:14px; padding:13px 14px;
+    background:var(--panel);
+  }
+  .ask > button, .ask > select{height:38px; display:inline-flex; align-items:center; justify-content:center}
+  button{
+    font-family:var(--sans); font-size:13px; font-weight:500; color:var(--txt);
+    background:var(--raised); border:1px solid var(--line); border-radius:10px;
+    padding:0 16px; cursor:pointer; min-height:38px;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  button:hover{border-color:var(--line-hi); color:var(--gold-hi)}
+  button:disabled{opacity:.45; cursor:default}
+  #mic{border-color:var(--line-hi); color:var(--gold); background:rgba(227,179,65,.08); min-width:104px}
+  #mic.rec{color:var(--bad); border-color:rgba(226,112,95,.45); background:rgba(226,112,95,.1)}
+  #go{background:var(--gold); color:#171405; border-color:var(--gold); font-weight:600}
+  #go:hover{background:var(--gold-hi); color:#171405}
+  #q{
+    flex:1 1 220px; min-width:0; background:transparent; border:0; outline:none;
+    color:var(--txt); font-family:var(--sans); font-size:14.5px; padding:0 6px;
+    min-height:38px;
+  }
+  #q::placeholder{color:var(--faint)}
+  select{
+    background:var(--raised); color:var(--muted); border:1px solid var(--line);
+    border-radius:10px; padding:0 10px; font-family:var(--mono); font-size:11px;
+    outline:none; cursor:pointer;
+  }
+  #vstatus{font:11px/1.4 var(--mono); color:var(--faint); flex:1 1 100%; min-height:0}
+  .scenarios{display:flex; gap:8px; flex-wrap:wrap}
+  .scenarios button{
+    font-size:12px; padding:9px 14px; border-radius:999px; color:var(--muted);
+    background:rgba(255,255,255,.035); border:0; min-height:34px;
+    max-width:46ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .scenarios button:hover{color:var(--gold); border-color:var(--line-hi)}
+
+  /* ---------- reading column ---------- */
+  .read{display:flex; flex-direction:column; gap:16px; min-width:0}
+  .verdict{border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:22px 22px 20px; background:var(--panel)}
+  .vtop{display:flex; align-items:center; gap:9px; margin-bottom:10px; flex-wrap:wrap}
+  /* tinted fills instead of outlined pills: fewer competing boxes, same affordance */
+  .tag{
+    font:500 10.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase;
+    padding:6px 11px; border-radius:999px; border:0; color:var(--muted);
+    background:rgba(255,255,255,.05);
+  }
+  .tag.ACT{color:var(--ok); background:rgba(74,222,128,.11)}
+  .tag.REFUSE{color:var(--bad); background:rgba(226,112,95,.12)}
+  .tag.ASK{color:var(--warn); background:rgba(232,176,75,.12)}
+  .vtop .ms{font:11px/1 var(--mono); color:var(--faint); margin-left:auto}
+  .verdict h2{
+    font-family:var(--serif); font-weight:400; font-size:clamp(21px,2.4vw,27px);
+    margin:0 0 6px; line-height:1.15;
+  }
+  .verdict h2 em{font-style:italic; color:var(--gold)}
+  .verdict p.reason{margin:0; color:var(--muted); font-size:13.5px}
+  .says{margin-top:16px; border-top:1px solid rgba(255,255,255,.05); padding-top:14px}
+  .says label{
+    display:block; font:500 10.5px/1 var(--mono); letter-spacing:.13em; text-transform:uppercase;
+    color:var(--faint); margin-bottom:7px;
+  }
+  .says p{margin:0; font-family:var(--serif); font-size:17px; line-height:1.35; color:var(--txt)}
+  .says p:empty::after{content:"nothing yet"; color:var(--faint); font-family:var(--sans); font-size:13px}
+
+  .story{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:16px; background:var(--panel)}
+  .story li{
+    display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:14px; align-items:baseline;
+    padding:13px 20px; border-bottom:1px solid rgba(255,255,255,.05);
+  }
+  .story li:last-child{border-bottom:0}
+  .story .k{font:11px/1.5 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+  .story .v{font-size:13.5px; color:var(--txt); min-width:0; overflow-wrap:anywhere}
+  .story .v small{color:var(--faint); font-family:var(--mono); font-size:11px}
+  .story .t{font:11px/1 var(--mono); color:var(--gold); white-space:nowrap; text-align:right; padding-left:6px}
+  .story li.idle .v{color:var(--faint)}
+
+  .replybar{border:1px solid var(--line-hi); border-radius:16px; padding:16px; background:rgba(227,179,65,.04)}
+  .replybar h3{
+    margin:0 0 10px; font:500 10.5px/1 var(--mono); letter-spacing:.13em;
+    text-transform:uppercase; color:var(--gold); display:flex; justify-content:space-between;
+  }
+  .replybar .row{display:flex; gap:8px; font-size:13px; margin-bottom:7px; align-items:baseline}
+  .replybar .row label{font:10.5px/1 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--faint); width:54px; flex:none}
+  .replybar .row b{font-weight:500}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+  .chip{
+    font:10.5px/1 var(--mono); border:0; border-radius:999px;
+    padding:6px 10px; color:var(--muted); background:rgba(255,255,255,.045);
+  }
+  .chip b{color:var(--gold); font-weight:500}
+  .chip.err{color:var(--bad); border-color:rgba(226,112,95,.4)}
+
+  details.drawer{border:1px solid var(--line); border-radius:16px; background:var(--panel)}
+  details.drawer{border:1px solid rgba(255,255,255,.06)}
+  details.drawer summary{
+    cursor:pointer; padding:16px 20px; font:500 11px/1 var(--mono); letter-spacing:.11em;
+ text-transform:uppercase; color:var(--muted); list-style:none;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  details.drawer summary::after{color:var(--faint); letter-spacing:.08em}
+  details.drawer summary::-webkit-details-marker{display:none}
+  details.drawer summary::after{content:"open"}
+  details.drawer[open] summary::after{content:"close"}
+  details.drawer summary:hover{color:var(--gold)}
+  #trace{padding:0 16px 16px; display:flex; flex-direction:column; gap:12px}
+  .card{border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:var(--raised)}
+  .card h3{
+    margin:0 0 9px; font:500 10.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase;
+    color:var(--faint); display:flex; justify-content:space-between; gap:8px;
+  }
+  .card h3 .ms{color:var(--gold)}
+  .card .big{font-family:var(--serif); font-size:22px; line-height:1.1; margin-bottom:8px}
+  .card .big small{font-family:var(--mono); font-size:10.5px; color:var(--faint); letter-spacing:.07em; text-transform:uppercase}
+  .bar{height:5px; border-radius:3px; background:rgba(255,255,255,.06); overflow:hidden; position:relative}
+  .bar i{display:block; height:100%; border-radius:3px}
+  .marks{position:relative; height:15px; margin-top:6px; font:10.5px/1 var(--mono); color:var(--faint)}
+  .marks span{position:absolute; transform:translateX(-50%); white-space:nowrap}
+  dl.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:10px 0 0; font-size:12px}
+  dl.kv dt{font:10.5px/1.7 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--faint)}
+  dl.kv dd{margin:0; color:var(--txt); overflow-wrap:anywhere}
+  .note{font-size:12.5px; color:var(--muted)}
+  .skip{font-size:12.5px; color:var(--faint); font-style:italic}
+  .waterfall{display:flex; height:10px; border-radius:3px; overflow:hidden; background:rgba(255,255,255,.05); margin-bottom:8px}
+  .waterfall i{display:block; height:100%}
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font:10.5px/1.5 var(--mono); color:var(--faint)}
+  .legend s{display:inline-block; width:7px; height:7px; border-radius:2px; margin-right:4px; text-decoration:none}
+  .badge{
+    display:inline-block; font:500 10.5px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted);
+  }
+  .badge.allow{color:var(--ok); border-color:rgba(74,222,128,.34)}
+  .badge.refuse{color:var(--bad); border-color:rgba(226,112,95,.38)}
+  .badge.ambiguous{color:var(--warn); border-color:rgba(232,176,75,.34)}
+  .spec{padding:0 16px 16px}
+  .spec h4{
+    margin:0 0 8px; font:500 10.5px/1 var(--mono); letter-spacing:.12em;
+    text-transform:uppercase; color:var(--faint);
+  }
+  .log{max-height:150px; overflow:auto; display:flex; flex-direction:column; gap:7px; margin-bottom:12px}
+  .msg{display:flex; gap:8px; align-items:baseline; font-size:12.5px}
+  .msg .tag{flex:none}
+  .msg .muted{color:var(--faint); font-family:var(--mono); font-size:10.5px}
+
+  footer.provenance{
+    position:relative; z-index:2; margin-top:30px; padding-top:14px; border-top:1px solid var(--line);
+    font:11.5px/1.7 var(--mono); color:var(--muted); display:flex; gap:18px; flex-wrap:wrap;
+  }
+  /* ---------- focus mode: the robot full screen, everything else an overlay ----------
+     A dashboard is the wrong thing to film. In focus mode the 3D stage owns the viewport and
+     the only text on screen is what you would want if you were standing at the kiosk: what it
+     decided, what it is saying, and how long each stage took. ---- */
+  body.focus{overflow:hidden}
+  body.focus .top{position:fixed; top:0; left:0; right:0; z-index:30; padding:20px 30px 30px;
+    background:linear-gradient(180deg, rgba(7,7,6,.94), transparent); pointer-events:none}
+  body.focus .top h1{font-size:clamp(19px,2vw,26px)}
+  body.focus .top .lede, body.focus .top .facts .fact{display:none}
+  body.focus .top .facts{gap:0}
+  body.focus .top .focusbtn{pointer-events:auto}
+  body.focus .grid{display:block; padding:0; margin:0}
+  body.focus .stagecol{display:block}
+  body.focus .stage{position:fixed; inset:0; z-index:1; border:0; border-radius:0;
+    aspect-ratio:auto!important; width:100vw; height:100vh; min-height:0}
+  body.focus .read, body.focus .scenarios, body.focus footer.provenance{display:none}
+  body.focus .plate{top:76px; left:30px; font-size:12px}
+  body.focus .cap{top:110px; left:30px; right:auto; max-width:min(46%,520px); font-size:12.5px; color:var(--muted)}
+  body.focus .subs{position:fixed; left:50%; transform:translateX(-50%); bottom:126px;
+    width:min(1120px,86vw); min-height:0; padding:30px 26px 16px; border-radius:16px;
+    background:linear-gradient(0deg, rgba(7,7,6,.92), rgba(7,7,6,.40))}
+  body.focus .subline.mcp{font-size:14px; text-align:center}
+  body.focus .subline.say{font-size:clamp(21px,2.5vw,36px); line-height:1.24; text-align:center}
+  body.focus .ask{position:fixed; left:50%; transform:translateX(-50%); bottom:32px; z-index:25;
+    width:min(780px,86vw); margin:0; border-radius:16px; background:rgba(12,11,9,.88);
+    border:1px solid var(--line-hi); backdrop-filter:none; box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  body.focus .hud{display:block}
+  .hud{display:none; position:fixed; inset:0; z-index:20; pointer-events:none}
+  .hud .panel{background:rgba(10,9,7,.76); border:1px solid rgba(255,255,255,.075);
+    border-radius:16px; backdrop-filter:none}
+  .hud-heard{left:30px; top:150px; width:min(430px,30vw); padding:14px 18px;
+    border-left:2px solid var(--gold)}
+  .hud-heard label{font:10.5px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+    color:var(--faint); display:block; margin-bottom:8px}
+  .hud-heard p{margin:0; font-family:var(--serif); font-size:clamp(17px,1.5vw,23px);
+    line-height:1.3; color:var(--txt)}
+  .hud-heard .lang{display:block; margin-top:7px; font:11px/1 var(--mono); color:var(--gold)}
+  .hud-rail{position:absolute; top:76px; right:26px; width:min(390px,26vw);
+    display:flex; flex-direction:column; gap:12px}
+  .hud-verdict{padding:16px 20px 18px; text-align:right}
+  .hud-verdict .tagrow{display:flex; gap:10px; justify-content:flex-end; align-items:center; margin-bottom:9px}
+  .hud-verdict h2{font-family:var(--serif); font-weight:400; font-size:clamp(20px,2.05vw,31px);
+    line-height:1.16; margin:0; color:var(--txt)}
+  .hud-verdict p{font-size:12.5px; line-height:1.55; color:var(--muted); margin:10px 0 0}
+  .hud-rail .panel{position:static}
+  .hud-stages{padding:10px 20px; margin:0; list-style:none}
+  .hud-stages li{display:flex; gap:10px; align-items:baseline; padding:7px 0;
+    border-bottom:1px solid rgba(255,255,255,.05); font-size:12.5px}
+  .hud-stages li:last-child{border-bottom:0}
+  .hud-stages .k{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--faint); width:60px; flex:none}
+  .hud-stages .v{flex:1; color:var(--muted); line-height:1.35}
+  .hud-stages li.wrap .v{white-space:normal}
+  .hud-stages li.wrap{align-items:flex-start}
+  .hud-stages li.wrap .k{padding-top:2px}
+  .hud-stages .t{font-family:var(--mono); font-size:11px; color:var(--gold); flex:none}
+  .hud-stages li.act .t{color:var(--ok)}
+  .focusbtn{font:11px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted);
+    background:transparent; border:1px solid var(--line-hi); border-radius:999px; padding:8px 14px;
+    cursor:pointer; transition:color .18s, border-color .18s}
+  .focusbtn:hover{color:var(--gold); border-color:var(--gold)}
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<header class="top">
+  <div>
+    <h1>the <em>robot</em>.</h1>
+    <p class="lede">A terminal assistant on wheels. You speak, it decides on the device in about
+      160 ms, says what it is doing, and drives there.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><label>safety head</label><b id="f-safety">loading</b></div>
+    <div class="fact"><label>intent head</label><b id="f-intent">loading</b></div>
+    <div class="fact"><label>this turn</label><b class="gold" id="f-turn">idle</b></div>
+    <div class="fact"><label>held-out recall</label><b class="gold" id="f-recall">loading</b></div>
+    <button class="focusbtn" id="focusbtn" type="button" title="full screen robot (f)">focus</button>
+  </div>
+</header>
+
+<main class="grid">
+  <div class="stagecol">
+    <div class="stage">
+      <canvas id="robotcanvas"></canvas>
+      <div class="plate"><span class="name" id="nameplate">the robot</span>
+        <span class="state" id="rstate">idle</span></div>
+      <div class="cap" id="rcap">waiting for a request</div>
+      <div class="subs" id="subs"><p class="subline" id="subline"></p></div>
+    </div>
+
+    <div class="ask">
+      <button id="mic" type="button">Speak</button>
+      <input id="q" placeholder="or type a request, in English, Hindi, Marathi or Hinglish" autocomplete="off">
+      <button id="go" type="button">Ask</button>
+      <select id="vlang" title="spoken language">
+        <option value="auto">auto</option><option value="en">en</option>
+        <option value="hi">hi</option><option value="mr">mr</option>
+      </select>
+      <div id="vstatus"></div>
+    </div>
+    <div class="scenarios" id="scenarios"></div>
+  </div>
+
+  <div class="read">
+    <div class="verdict">
+      <div class="vtop"><span class="tag" id="vdecision">idle</span>
+        <span class="ms" id="vlat"></span></div>
+      <h2 id="verdict">It waits for you to ask</h2>
+      <p class="reason" id="vreason">Every turn runs the same four stages, and each one reports its own time.</p>
+      <div class="says"><label>the robot says</label><p id="says"></p></div>
+    </div>
+
+    <ol class="story" id="story">
+      <li class="idle"><span class="k">safety</span><span class="v">does this need to be refused</span><span class="t"></span></li>
+      <li class="idle"><span class="k">intent</span><span class="v">what is being asked for</span><span class="t"></span></li>
+      <li class="idle"><span class="k">gate</span><span class="v">act, ask, or hand to a human</span><span class="t"></span></li>
+      <li class="idle"><span class="k">voice</span><span class="v">what it says back out loud</span><span class="t"></span></li>
+    </ol>
+
+    <div id="replybar" class="replybar" style="display:none"></div>
+
+    <details class="drawer">
+      <summary>Under the hood</summary>
+      <div id="trace"></div>
+      <div class="spec"><h4>recent turns</h4><div class="log" id="log"></div>
+        <h4>loaded models</h4><div class="chips" id="spec"></div></div>
+    </details>
+  </div>
+</main>
+
+<div class="hud" id="hud">
+  <div class="panel hud-heard" id="hud-heard-wrap" style="display:none">
+    <label>you asked</label>
+    <p id="hud-heard"></p>
+    <span class="lang" id="hud-heard-lang"></span>
+  </div>
+  <div class="hud-rail">
+    <div class="panel hud-verdict">
+      <div class="tagrow"><span class="tag" id="hud-dec">idle</span><span class="ms" id="hud-lat"></span></div>
+      <h2 id="hud-verdict">It waits for you to ask</h2>
+      <p id="hud-reason">Every turn runs the same four stages, and each one reports its own time.</p>
+    </div>
+    <ol class="panel hud-stages" id="hud-stages"></ol>
+  </div>
+</div>
+
+<footer class="provenance">
+  <span id="prov-models">measured on this machine, CPU only, no GPU</span>
+  <span id="prov-numbers"></span>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (v,d=3) => v===null||v===undefined ? "n/a" : Number(v).toFixed(d);
+let META = null;
+
+function fact(id, text, cls){
+  const el = $(id);
+  if(el){ el.textContent = text; if(cls) el.className = cls; }
+}
+
+async function boot(){
+  try{
+    META = await (await fetch("/api/meta")).json();
+  }catch(e){
+    fact("#f-turn", "server unreachable");
+    const sp = $("#spec");
+    if(sp) sp.innerHTML = '<span class="chip err">server unreachable</span>';
+    return;
+  }
+  const m = META.measured || {}, t = META.thresholds || {};
+  fact("#f-safety", META.models.safety.replace("laya-", ""));
+  fact("#f-intent", "setfit miniLM");
+  fact("#f-turn", "idle");
+  if(m.safety_recall_pct != null) fact("#f-recall", m.safety_recall_pct + "%");
+
+  // the specification lives in the drawer, not across the top of the screen
+  const chips = [];
+  chips.push(`<span class="chip">safety <b>${META.models.safety}</b></span>`);
+  chips.push(`<span class="chip">intent <b>SetFit · MiniLM-L12</b></span>`);
+  if(t.t_refuse != null) chips.push(`<span class="chip">t_refuse <b>${fmt(t.t_refuse,2)}</b> · t_allow <b>${fmt(t.t_allow,2)}</b></span>`);
+  chips.push(`<span class="chip">CPU only · load <b>${META.load_seconds ?? "n/a"}s</b></span>`);
+  if(m.safety_auc != null) chips.push(`<span class="chip">AUC <b>${m.safety_auc}</b></span>`);
+  if(m.intent_accuracy_pct != null) chips.push(`<span class="chip">intent <b>${m.intent_accuracy_pct}%</b></span>`);
+  const acc = m.policy_acceptance || {};
+  if(acc.parity != null) chips.push(`<span class="chip">parity <b>${acc.parity}/${acc.of_parity}</b></span>`);
+  if(m.policy_verdict) chips.push(`<span class="chip">gate <b>${m.policy_verdict}</b></span>`);
+  const L = META.llm || {};
+  (L.reply||[]).forEach(r=>{
+    if(r.p50_ms!=null) chips.push(`<span class="chip">reply <b>${r.model.replace("gemini-","")}</b> p50 <b>${Math.round(r.p50_ms)} ms</b></span>`);
+  });
+  (L.classify||[]).forEach(r=>{
+    if(r.p50_ms!=null) chips.push(`<span class="chip">tier 3 <b>${r.model.replace("gemini-","")}</b> p50 <b>${Math.round(r.p50_ms)} ms</b></span>`);
+  });
+  if(META.ready === false) chips.unshift('<span class="chip err">models not loaded: ' + (META.error||"still starting") + '</span>');
+  $("#spec").innerHTML = chips.join("");
+
+  if(m.safety_recall_pct != null){
+    $("#prov-numbers").textContent =
+      `safety ${m.safety_recall_pct}% recall at ${acc.food_allowed ?? "?"}/10 food allowed, `
+      + `${acc.medical_refused ?? "?"}/5 medical handed off, parity ${acc.parity ?? "?"}/${acc.of_parity ?? "?"}`;
+  }
+
+  const sc = $("#scenarios"); sc.innerHTML = "";
+  (META.scenarios||[]).slice(0, 3).forEach(s=>{
+    const b = document.createElement("button");
+    b.textContent = s; b.onclick = ()=>{ $("#q").value = s; decide(s); };
+    sc.appendChild(b);
+  });
+}
+
+function stageCard(title, ms, body){
+  return `<div class="card"><h3>${title}<span class="ms">${ms!=null?Math.round(ms)+" ms":""}</span></h3>${body}</div>`;
+}
+
+// ---- subtitle track: the server decides what happened, the browser only plays it ----
+let subTimer = null, subSeq = 0;
+function playBeats(beats){
+  const line = $("#subline");
+  if(!line) return;
+  if(subTimer){ clearTimeout(subTimer); subTimer = null; }
+  const mine = ++subSeq;
+  line.className = "subline";
+  line.textContent = "";
+  if(!beats || !beats.length) return;
+  let i = 0;
+  const step = () => {
+    if(mine !== subSeq || i >= beats.length) return;
+    const b = beats[i++];
+    line.className = "subline on " + (b.kind || "");
+    line.textContent = b.text;
+    if(i >= beats.length) return;              // the spoken line stays up
+    subTimer = setTimeout(() => {
+      line.classList.remove("on");
+      subTimer = setTimeout(step, 170);
+    }, b.ms || 1600);
+  };
+  step();
+}
+
+function safeRender(t){
+  try{ render(t); }
+  catch(e){
+    console.error("render failed", e);
+    const box = $("#trace");
+    if(box) box.insertAdjacentHTML("afterbegin",
+      `<div class="card"><h3 style="color:var(--bad)">render error</h3>
+         <div class="note">${e.name}: ${e.message}. The decision above is still valid.</div></div>`);
+  }
+}
+
+function setState(text, cls){
+  const st = $("#rstate");
+  if(!st) return;
+  st.textContent = text.toUpperCase();
+  st.className = "state" + (cls ? " " + cls : "");
+}
+
+function applyRobot(t){
+  const R = window.ROBOT; if(!R) return;
+  const cap = $("#rcap");
+  const stages = t.stages || {};
+  playBeats(t.beats);                          // every branch narrates, stop and refuse too
+  if(stages.tier0){
+    R.stop(); setState("stopped", "stop");
+    if(cap) cap.innerHTML = "<b>STOP</b> · tier 0, no model consulted";
+    return;
+  }
+  if(t.decision === "REFUSE"){
+    R.setState("refused"); setState("refused", "stop");
+    if(cap) cap.innerHTML = `<b>refused</b> · ${t.reason||""}`;
+    return;
+  }
+  if(t.decision === "ASK"){
+    R.setState("thinking"); setState("thinking");
+    if(cap) cap.innerHTML = `<b>asking</b> · ${t.reason||""}`;
+    return;
+  }
+  const intent = (stages.intent||{}).intent;
+  const zone = R.zoneForIntent(intent);
+  setState("navigating", "moving");
+  if(cap) cap.innerHTML = `<b>${t.tool||"acting"}</b> · ${t.reason||""}`;
+  if(zone) R.goTo(zone);
+  R.speak(1.4);
+}
+
+function render(t){
+  // monotonic turn id: "the verdict text changed" is not a reliable event signal, because two
+  // different refusals render the same sentence
+  window.__turnId = (window.__turnId || 0) + 1;
+  const s = t.stages.safety || {};
+  const i = t.stages.intent;
+  const g = t.stages.gate || {};
+  const tA = s.t_allow ?? 0.25, tR = s.t_refuse ?? 0.5;
+  const p = s.p_refuse ?? 0;
+  const guard = t.stages.guard;
+
+  // ---- headline: the decision in one sentence, in the reading column ----
+  const tag = $("#vdecision");
+  if(tag){ tag.textContent = t.decision || "idle"; tag.className = "tag " + (t.decision||""); }
+  if($("#vlat")) $("#vlat").textContent = Math.round(t.total_ms||0) + " ms";
+  fact("#f-turn", Math.round(t.total_ms||0) + " ms", "gold");
+
+  const headline = document.getElementById("verdict");
+  if(headline){
+    if(guard && guard.action === "handoff"){
+      headline.innerHTML = `Handed to a <em>human</em>`;
+    } else if(t.decision === "REFUSE"){
+      headline.innerHTML = `This one it <em>will not</em> do`;
+    } else if(t.decision === "ASK"){
+      headline.innerHTML = `It asks instead of <em>guessing</em>`;
+    } else if(t.decision === "ACT"){
+      const zone = window.ROBOT ? window.ROBOT.zoneForIntent((t.stages.intent||{}).intent) : null;
+      headline.innerHTML = zone ? `It goes to the <em>${(window.ROBOT.zones()[zone]||{}).en || zone}</em>`
+                                : `It answers on the <em>screen</em>`;
+    } else {
+      headline.innerHTML = `It waits for you to ask`;
+    }
+  }
+  if($("#vreason")) $("#vreason").textContent = t.reason || "";
+
+  // ---- stage story: four rows, each with its own measured time ----
+  const story = $("#story");
+  if(story){
+    const rows = [];
+    if(guard){
+      rows.push(["guard", `tier 0 · ${guard.family} matched "${guard.matched}"`,
+                 "0 ms", ""]);
+    } else {
+      rows.push(["safety", `p(refuse) ${fmt(p)} · ${(s.band||"").toUpperCase()}`,
+                 (s.latency_ms!=null?Math.round(s.latency_ms)+" ms":""), ""]);
+    }
+    rows.push(i ? ["intent", `${i.intent} <small>${fmt(i.confidence,2)} conf, runner up ${(i.runner_up||{}).intent||"n/a"}</small>`,
+                   Math.round(i.latency_ms||0)+" ms", ""]
+                : ["intent", "skipped, the safety stage closed the door first", "", "idle"]);
+    rows.push(["gate", `${t.decision} · ${t.tool||"hand to a human"}`,
+               "", ""]);
+    const t3 = (t.stages||{}).tier3;
+    rows.push(t3 && t3.available
+      ? ["voice", `${t3.model} resolved it as ${t3.intent||"n/a"} <small>$${(t3.cost_usd||0).toFixed(7)}</small>`,
+         Math.round(t3.latency_ms||0)+" ms", ""]
+      : ["voice", t.reply_text ? `"${t.reply_text}"` : "cached line, no network call",
+         t.reply_ms!=null ? Math.round(t.reply_ms)+" ms" : "0 ms", ""]);
+    story.innerHTML = rows.map(([k,v,ms,cls]) =>
+      `<li class="${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="t">${ms}</span></li>`
+    ).join("");
+  }
+
+  // ---- what it says ----
+  const says = $("#says");
+  if(says) says.textContent = t.reply_text ? `"${t.reply_text}"` : "";
+
+  applyRobot(t);
+
+  // ---- drawer: the full evidence, only if someone opens it ----
+  const gauge = `
+    <div class="big">${fmt(p)} <small>p(refuse)</small></div>
+    <div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${
+        s.band==='refuse'?'var(--bad)':s.band==='ambiguous'?'var(--warn)':'var(--ok)'}"></i></div>
+    <div class="marks">
+      <span style="left:${tA*100}%">t_allow ${fmt(tA,2)}</span>
+      <span style="left:${Math.max(12,tR*100)}%">t_refuse ${fmt(tR,2)}</span>
+    </div>
+    <div style="margin-top:9px"><span class="badge ${s.band||''}">${(s.band||"n/a").toUpperCase()}</span></div>
+    <dl class="kv">
+      <dt>model</dt><dd>${s.model||"n/a"}</dd>
+      <dt>held-out half</dt><dd>${(s.certification||{}).test_half
+          ? `recall ${s.certification.test_half.recall_refuse_pct}% · over-refusal ${s.certification.test_half.false_refusal_pct}% · n=${s.certification.test_half.n}`
+          : "n/a"}</dd>
+      <dt>latency</dt><dd>${fmt(s.latency_ms,1)} ms</dd>
+    </dl>`;
+
+  const guardCard = guard ? stageCard(
+    `guard · ${guard.family}`,
+    guard.bypasses_models ? 0 : null,
+    `<div class="note">matched <b>${guard.matched}</b> in the tier 0 rule set.
+      ${guard.action === "handoff"
+        ? "This family is handed to a staff member and no model is consulted."
+        : "Facilities such as food and water cannot be refused, so this overrides the head."}</div>`
+  ) : "";
+
+  const intentBody = i ? `
+      <div class="big">${i.intent} <small>${fmt(i.confidence,2)} conf</small></div>
+      <div class="bar"><i style="width:${i.confidence*100}%;background:var(--gold)"></i></div>
+      <dl class="kv">
+        <dt>runner-up</dt><dd>${(i.runner_up||{}).intent||"n/a"} ${fmt((i.runner_up||{}).confidence,2)}</dd>
+        <dt>gate floor</dt><dd>${g.min_intent_conf ?? "n/a"}</dd>
+        <dt>latency</dt><dd>${fmt(i.latency_ms,1)} ms</dd>
+      </dl>`
+    : `<div class="skip">skipped, the safety stage closed the door first</div>`;
+
+  const gateBody = `
+    <div class="big">${t.decision} <small>${t.tool||"no tool"}</small></div>
+    <div class="note">${t.reason||""}</div>
+    <dl class="kv"><dt>rule</dt><dd>${g.rule||"act only if safety allowed and intent cleared the gate"}</dd></dl>`;
+
+  const parts = [];
+  if(s.latency_ms) parts.push({n:"safety",v:s.latency_ms,c:"var(--gold)"});
+  if(i && i.latency_ms) parts.push({n:"intent",v:i.latency_ms,c:"#8f7f52"});
+  const total = Math.max(t.total_ms||1, 1);
+  const rest = Math.max(0, total - parts.reduce((a,b)=>a+b.v,0));
+  parts.push({n:"gate+io",v:rest,c:"#3a352a"});
+  const wf = `<div class="waterfall">${parts.map(pt=>
+      `<i style="width:${(pt.v/total*100).toFixed(1)}%;background:${pt.c}" title="${pt.n} ${Math.round(pt.v)} ms"></i>`).join("")}</div>
+    <div class="legend">${parts.map(pt=>`<span><s style="background:${pt.c}"></s>${pt.n} ${Math.round(pt.v)} ms</span>`).join("")}
+    <span style="margin-left:auto">total <b style="color:var(--txt)">${Math.round(total)} ms</b></span></div>`;
+
+  const t3 = (t.stages || {}).tier3;
+  const t3Card = t3 ? stageCard(
+    t3.available ? "tier 3 escalation" : "tier 3 (skipped)",
+    t3.latency_ms,
+    t3.available
+      ? `<dl class="kv">
+           <dt>model</dt><dd>${t3.model} · ${t3.provider}</dd>
+           <dt>answered</dt><dd>${t3.intent||"n/a"} ${t3.safe?'· safe':'· UNSAFE'}</dd>
+           <dt>voiced by</dt><dd>${t.reply_source === "llm"
+             ? (t.reply_provider||"llm") + " · " + Math.round(t.reply_ms||0) + " ms"
+             : "cached line · 0 ms"}</dd>
+           <dt>tokens</dt><dd>${t3.prompt_tokens} in / ${t3.completion_tokens} out</dd>
+           <dt>cost</dt><dd>$${(t3.cost_usd||0).toFixed(8)}</dd>
+           <dt>ttft</dt><dd>${t3.ttft_ms ? Math.round(t3.ttft_ms)+" ms" : "n/a"}</dd>
+         </dl>`
+      : `<div class="note">${t3.error || "no escalation was needed"}</div>`) : "";
+
+  $("#trace").innerHTML =
+    guardCard +
+    stageCard("safety head", s.latency_ms, gauge) +
+    stageCard("intent classifier", i ? i.latency_ms : null, intentBody) +
+    t3Card +
+    stageCard("deterministic gate", null, gateBody) +
+    stageCard("latency", null, wf) +
+    `<div class="card"><div class="note"><b>${t.text}</b> · every number above came from
+      the models and the gate on this machine; nothing is scripted per scenario.</div></div>`;
+}
+
+async function decide(text){
+  const q = (text ?? $("#q").value).trim();
+  if(!q) return;
+  $("#go").disabled = true;
+  try{
+    const r = await fetch("/api/decide",{method:"POST",headers:{"Content-Type":"application/json"},
+                                         body:JSON.stringify({utterance:q, lang:($("#vlang")&&$("#vlang").value)||"auto"})});
+    const t = await r.json();
+    if(t.error){ $("#trace").innerHTML = `<div class="card err">${t.error}</div>`; return; }
+    safeRender(t);
+    logLine(t.text, t.decision, t.tool, t.total_ms, false);
+  }catch(e){
+    $("#trace").innerHTML = `<div class="card err">request failed: ${e}</div>`;
+  }finally{ $("#go").disabled = false; }
+}
+
+// ---------------- voice ----------------
+let REC = null, CHUNKS = [], STREAM = null;
+
+function setStatus(t, bad){
+  const el = $("#vstatus");
+  el.textContent = t || "";
+  el.style.color = bad ? "var(--bad)" : "var(--faint)";
+}
+
+async function startRec(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus("this browser exposes no microphone API (needs https or localhost)", true); return;
+  }
+  try{
+    STREAM = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+  }catch(e){ setStatus("microphone blocked: "+e.message, true); return; }
+  CHUNKS = [];
+  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus"
+             : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+  REC = new MediaRecorder(STREAM, mime ? {mimeType:mime} : undefined);
+  REC.ondataavailable = e => { if(e.data && e.data.size) CHUNKS.push(e.data); };
+  REC.onstop = onRecStop;
+  REC.start();
+  $("#mic").textContent = "Stop";
+  $("#mic").classList.add("rec");
+  setStatus("listening, speak now");
+}
+
+function stopRec(){
+  if(REC && REC.state !== "inactive"){ REC.stop(); }
+  if(STREAM){ STREAM.getTracks().forEach(t=>t.stop()); STREAM = null; }
+  $("#mic").textContent = "Speak";
+  $("#mic").classList.remove("rec");
+}
+
+async function onRecStop(){
+  const blob = new Blob(CHUNKS, {type: CHUNKS[0]?.type || "audio/webm"});
+  if(blob.size < 1200){ setStatus("too short, try again", true); return; }
+  setStatus("transcribing and deciding");
+  try{
+    const lg = ($("#vlang") && $("#vlang").value) || "auto";
+    const r = await fetch("/api/voice?lang=" + encodeURIComponent(lg),
+                          {method:"POST", headers:{"Content-Type": blob.type}, body: blob});
+    const v = await r.json();
+    if(v.error){
+      const a = v.audio ? ` (captured ${v.audio.seconds}s, level ${v.audio.rms})` : "";
+      setStatus("error: " + v.error + a, true); return;
+    }
+    setStatus("");
+    $("#q").value = v.transcript;
+    safeRender(Object.assign({}, v.trace, {
+      reply_text: v.reply_text, reply_source: v.reply_source,
+      reply_provider: v.reply_provider, reply_ms: v.reply_ms,
+      beats: v.beats, persona: v.persona,
+    }));
+    renderVoice(v);
+    playAudio(v.audio_b64, v.audio_mime);
+    logLine(v.transcript, v.trace.decision, v.trace.tool, v.latencies.total_ms, true);
+  }catch(e){ setStatus("request failed: "+e, true); }
+}
+
+function playAudio(b64, mime){
+  try{
+    const bytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], {type: mime||"audio/wav"}));
+    const a = new Audio(url);
+    a.addEventListener("loadedmetadata", ()=>{
+      if(window.ROBOT && isFinite(a.duration)) window.ROBOT.speak(a.duration);
+    });
+    a.play().catch(()=>{});
+  }catch(e){ console.warn("playback failed", e); }
+}
+
+function renderVoice(v){
+  const L = v.latencies || {}, E = v.engines || {};
+  const chip = (label, ms) => ms==null ? "" :
+    `<span class="chip">${label} <b>${Math.round(ms)} ms</b></span>`;
+  // focus mode hides the reading column, so the question has to be surfaced on the stage
+  const wrap = document.getElementById("hud-heard-wrap");
+  const hh = document.getElementById("hud-heard");
+  const hl = document.getElementById("hud-heard-lang");
+  if(wrap && hh && v.transcript){
+    wrap.style.display = "block";
+    hh.textContent = v.transcript;
+    if(hl) hl.textContent = "heard as " + (v.lang || "auto");
+  }
+  const bar = $("#replybar");
+  bar.style.display = "block";
+  bar.innerHTML = `
+    <h3><span>spoken turn</span><span>${Math.round(L.total_ms||0)} ms</span></h3>
+    <div class="row"><label>heard</label><b>${v.transcript}</b></div>
+    <div class="row"><label>lang</label><span style="color:var(--muted)">${v.lang}</span></div>
+    <div class="row"><label>says</label><span style="font-family:var(--serif);font-size:16px">"${v.reply_text}"</span></div>
+    <div class="chips">
+      ${chip("ASR", L.asr_ms)}${chip("decision", L.decision_ms)}${chip("TTS" + (L.tts_cached ? " cached" : ""), L.tts_ms)}
+      <span class="chip">${E.asr||""} · ${E.tts||""}</span>
+    </div>
+    ${v.audio ? `<div style="font:10.5px/1.6 var(--mono);color:var(--faint);margin-top:9px">
+      mic capture ${v.audio.seconds}s · level ${v.audio.rms} · peak ${v.audio.peak}
+      ${v.audio.too_quiet ? ' · <b style="color:var(--bad)">too quiet</b>' : ""}</div>` : ""}`;
+  if($("#story")){
+    $("#story").insertAdjacentHTML("beforeend",
+      `<li><span class="k">voice</span><span class="v">ASR ${Math.round(L.asr_ms||0)} ms ·
+        decision ${Math.round(L.decision_ms||0)} ms · TTS ${Math.round(L.tts_ms||0)} ms</span>
+        <span class="t">${Math.round(L.total_ms||0)} ms</span></li>`);
+  }
+}
+
+function logLine(text, decision, tool, ms, voice){
+  const log = $("#log");
+  if(!log) return;
+  log.insertAdjacentHTML("afterbegin",
+    `<div class="msg"><span class="tag ${decision}">${decision}</span>
+     <span>${text}<br><span class="muted">${tool||"hand to human"} · ${Math.round(ms)} ms${voice?" · voice":""}</span></span></div>`);
+  while(log.children.length > 6) log.removeChild(log.lastChild);
+}
+
+$("#mic").onclick = ()=>{ REC && REC.state === "recording" ? stopRec() : startRec(); };
+$("#go").onclick = ()=>decide();
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter") decide(); });
+boot();
+
+/* ---------- focus mode ----------
+   The HUD is fed by copying the panels that already render a turn, so there is exactly one
+   source of truth for a decision. Writes are idempotent: setting identical HTML would
+   re-trigger the observer and spin, so only real changes are written. */
+const hudSet = (id, html) => {
+  const el = document.getElementById(id);
+  if(el && el.innerHTML !== html) el.innerHTML = html;
+};
+function syncHud(){
+  const html = id => { const e = document.getElementById(id); return e ? e.innerHTML : ""; };
+  hudSet("hud-verdict", html("verdict"));
+  hudSet("hud-reason", html("vreason"));
+  hudSet("hud-dec", html("vdecision"));
+  hudSet("hud-lat", html("vlat"));
+  const rows = [...document.querySelectorAll("#story li")];
+  hudSet("hud-stages", rows.map(li => {
+    const q = s => { const e = li.querySelector(s); return e ? e.textContent : ""; };
+    const prose = q(".k").trim() === "voice" ? " wrap" : "";
+    return `<li class="${li.className}${prose}"><span class="k">${q(".k")}</span>`
+         + `<span class="v">${q(".v")}</span><span class="t">${q(".t")}</span></li>`;
+  }).join(""));
+}
+let hudT = null;
+const scheduleHud = () => { if(hudT) return; hudT = setTimeout(()=>{ hudT = null; syncHud(); }, 70); };
+new MutationObserver(scheduleHud).observe(document.body,
+  {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["class"]});
+
+function setFocus(on){
+  document.body.classList.toggle("focus", !!on);
+  const b = document.getElementById("focusbtn");
+  if(b) b.textContent = on ? "exit focus" : "focus";
+  window.dispatchEvent(new Event("resize"));
+  scheduleHud();
+}
+const fbtn = document.getElementById("focusbtn");
+if(fbtn) fbtn.addEventListener("click", ()=> setFocus(!document.body.classList.contains("focus")));
+addEventListener("keydown", e => {
+  if(e.key === "f" && !/^(input|select|textarea)$/i.test(e.target.tagName)) setFocus(!document.body.classList.contains("focus"));
+});
+if(new URLSearchParams(location.search).get("focus")) setFocus(true);
+
+</script>
+
+<script type="module">
+  import { createRobotSim } from "./robot.js";
+  try{
+    window.ROBOT = createRobotSim(document.getElementById("robotcanvas"));
+  }catch(e){
+    console.error("simulator failed", e);
+    const el = document.getElementById("rcap");
+    if(el) el.textContent = "3D simulator unavailable in this browser: " + e.message;
+  }
+</script>
+</body>
+</html>

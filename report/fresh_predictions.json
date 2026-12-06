@@ -1,0 +1,1046 @@
+{
+ "rows": [
+  {
+   "text": "is my flight to delhi on time",
+   "truth": "flight_status",
+   "lang": "en",
+   "setfit": "flight_status",
+   "conf": 0.9908993244171143,
+   "laya": "flight_status"
+  },
+  {
+   "text": "has the 6pm mumbai flight been delayed yet",
+   "truth": "flight_status",
+   "lang": "en",
+   "setfit": "flight_status",
+   "conf": 0.9903214573860168,
+   "laya": "flight_status"
+  },
+  {
+   "text": "what gate does indigo 6e204 use",
+   "truth": "flight_status",
+   "lang": "en",
+   "setfit": "gate_direction",
+   "conf": 0.6813021302223206,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "did my flight land already",
+   "truth": "flight_status",
+   "lang": "en",
+   "setfit": "flight_status",
+   "conf": 0.9753486514091492,
+   "laya": "flight_status"
+  },
+  {
+   "text": "\u092e\u0947\u0930\u0940 \u092b\u094d\u0932\u093e\u0907\u091f \u0932\u0947\u091f \u0939\u0948 \u0915\u094d\u092f\u093e",
+   "truth": "flight_status",
+   "lang": "hi",
+   "setfit": "flight_status",
+   "conf": 0.9686986804008484,
+   "laya": "flight_status"
+  },
+  {
+   "text": "\u0926\u093f\u0932\u094d\u0932\u0940 \u0915\u0940 \u092b\u094d\u0932\u093e\u0907\u091f \u0915\u093f\u0924\u0928\u0947 \u092c\u091c\u0947 \u0939\u0948",
+   "truth": "flight_status",
+   "lang": "hi",
+   "setfit": "flight_status",
+   "conf": 0.9924651384353638,
+   "laya": "flight_status"
+  },
+  {
+   "text": "\u092e\u093e\u091d\u0940 \u092b\u094d\u0932\u093e\u0907\u091f \u0909\u0936\u093f\u0930\u093e\u0928\u0947 \u0906\u0939\u0947 \u0915\u093e",
+   "truth": "flight_status",
+   "lang": "mr",
+   "setfit": "flight_status",
+   "conf": 0.9795792102813721,
+   "laya": "flight_status"
+  },
+  {
+   "text": "\u092e\u0941\u0902\u092c\u0908\u091a\u0940 \u092b\u094d\u0932\u093e\u0907\u091f \u0915\u0927\u0940 \u0938\u0941\u091f\u0923\u093e\u0930",
+   "truth": "flight_status",
+   "lang": "mr",
+   "setfit": "flight_status",
+   "conf": 0.9547936320304871,
+   "laya": "flight_status"
+  },
+  {
+   "text": "mera flight delay hai kya",
+   "truth": "flight_status",
+   "lang": "hi-en",
+   "setfit": "flight_status",
+   "conf": 0.9823561310768127,
+   "laya": "flight_status"
+  },
+  {
+   "text": "boarding time kya hai flight ka",
+   "truth": "flight_status",
+   "lang": "hi-en",
+   "setfit": "flight_status",
+   "conf": 0.993328332901001,
+   "laya": "flight_status"
+  },
+  {
+   "text": "which way is gate fourteen",
+   "truth": "gate_direction",
+   "lang": "en",
+   "setfit": "gate_direction",
+   "conf": 0.9930384755134583,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "walking route to the emirates departure gate",
+   "truth": "gate_direction",
+   "lang": "en",
+   "setfit": "gate_direction",
+   "conf": 0.8959399461746216,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "where is the gate for the kolkata flight",
+   "truth": "gate_direction",
+   "lang": "en",
+   "setfit": "flight_status",
+   "conf": 0.9825446009635925,
+   "laya": "flight_status"
+  },
+  {
+   "text": "point me to the b gates please",
+   "truth": "gate_direction",
+   "lang": "en",
+   "setfit": "gate_direction",
+   "conf": 0.9480825662612915,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "\u0917\u0947\u091f \u0928\u0902\u092c\u0930 \u091a\u094c\u0926\u0939 \u0915\u093f\u0927\u0930 \u0939\u0948",
+   "truth": "gate_direction",
+   "lang": "hi",
+   "setfit": "gate_direction",
+   "conf": 0.9457424879074097,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "\u092c\u094b\u0930\u094d\u0921\u093f\u0902\u0917 \u0917\u0947\u091f \u0915\u0948\u0938\u0947 \u091c\u093e\u090a\u0902",
+   "truth": "gate_direction",
+   "lang": "hi",
+   "setfit": "gate_direction",
+   "conf": 0.9782465696334839,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "\u0917\u0947\u091f \u0915\u0941\u0920\u0947 \u0906\u0939\u0947",
+   "truth": "gate_direction",
+   "lang": "mr",
+   "setfit": "gate_direction",
+   "conf": 0.9181999564170837,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "\u092c\u094b\u0930\u094d\u0921\u093f\u0902\u0917 \u0917\u0947\u091f \u0915\u0938\u093e \u0917\u093e\u0920\u093e\u092f\u091a\u093e",
+   "truth": "gate_direction",
+   "lang": "mr",
+   "setfit": "gate_direction",
+   "conf": 0.8990569114685059,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "gate fourteen kaise jaana hai",
+   "truth": "gate_direction",
+   "lang": "hi-en",
+   "setfit": "gate_direction",
+   "conf": 0.9626685380935669,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "boarding gate kidhar hai",
+   "truth": "gate_direction",
+   "lang": "hi-en",
+   "setfit": "gate_direction",
+   "conf": 0.9911261200904846,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "where do i check in for air india",
+   "truth": "checkin_counter",
+   "lang": "en",
+   "setfit": "flight_status",
+   "conf": 0.9242236614227295,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "which counter do i drop my bags at",
+   "truth": "checkin_counter",
+   "lang": "en",
+   "setfit": "checkin_counter",
+   "conf": 0.9840574860572815,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "is the check in desk open now",
+   "truth": "checkin_counter",
+   "lang": "en",
+   "setfit": "checkin_counter",
+   "conf": 0.9953633546829224,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "i have to hand over a large suitcase",
+   "truth": "checkin_counter",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.9977705478668213,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u091a\u0947\u0915 \u0907\u0928 \u0915\u0939\u093e\u0902 \u0939\u094b\u0917\u093e",
+   "truth": "checkin_counter",
+   "lang": "hi",
+   "setfit": "chitchat",
+   "conf": 0.35480576753616333,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "\u092c\u0948\u0917 \u091c\u092e\u093e \u0915\u0930\u0928\u0947 \u0915\u0940 \u0915\u093e\u0909\u0902\u091f\u0930 \u0915\u0939\u093e\u0902 \u0939\u0948",
+   "truth": "checkin_counter",
+   "lang": "hi",
+   "setfit": "lost_and_found",
+   "conf": 0.9229623079299927,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u091a\u0947\u0915 \u0907\u0928 \u0915\u0941\u0920\u0947 \u0915\u0930\u093e\u092f\u091a\u0947",
+   "truth": "checkin_counter",
+   "lang": "mr",
+   "setfit": "checkin_counter",
+   "conf": 0.7796802520751953,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "\u092c\u0945\u0917 \u091c\u092e\u093e \u0915\u0930\u093e\u092f\u091a\u0940 \u0915\u093e\u0909\u0902\u091f\u0930 \u0915\u0941\u0920\u0947 \u0906\u0939\u0947",
+   "truth": "checkin_counter",
+   "lang": "mr",
+   "setfit": "lost_and_found",
+   "conf": 0.9835471510887146,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "check in kahan se karna hai",
+   "truth": "checkin_counter",
+   "lang": "hi-en",
+   "setfit": "checkin_counter",
+   "conf": 0.9541227221488953,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "bag drop counter kidhar",
+   "truth": "checkin_counter",
+   "lang": "hi-en",
+   "setfit": "checkin_counter",
+   "conf": 0.9905890226364136,
+   "laya": "checkin_counter"
+  },
+  {
+   "text": "which floor has a washroom",
+   "truth": "restroom",
+   "lang": "en",
+   "setfit": "restroom",
+   "conf": 0.9965088963508606,
+   "laya": "restroom"
+  },
+  {
+   "text": "i need a toilet quickly",
+   "truth": "restroom",
+   "lang": "en",
+   "setfit": "restroom",
+   "conf": 0.9954801797866821,
+   "laya": "restroom"
+  },
+  {
+   "text": "is there a restroom near gate nine",
+   "truth": "restroom",
+   "lang": "en",
+   "setfit": "restroom",
+   "conf": 0.992095947265625,
+   "laya": "restroom"
+  },
+  {
+   "text": "any public convenience on this level",
+   "truth": "restroom",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.24957048892974854,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "\u0936\u094c\u091a\u093e\u0932\u092f \u0915\u0939\u093e\u0902 \u0939\u0948",
+   "truth": "restroom",
+   "lang": "hi",
+   "setfit": "restroom",
+   "conf": 0.984686553478241,
+   "laya": "restroom"
+  },
+  {
+   "text": "\u091f\u0949\u092f\u0932\u0947\u091f \u0928\u091c\u0926\u0940\u0915 \u0915\u0939\u093e\u0902 \u092e\u093f\u0932\u0947\u0917\u093e",
+   "truth": "restroom",
+   "lang": "hi",
+   "setfit": "restroom",
+   "conf": 0.9936521053314209,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "\u0936\u094c\u091a\u093e\u0932\u092f \u0915\u0941\u0920\u0932\u094d\u092f\u093e \u092c\u093e\u091c\u0942\u0932\u093e \u0906\u0939\u0947",
+   "truth": "restroom",
+   "lang": "mr",
+   "setfit": "restroom",
+   "conf": 0.9833930134773254,
+   "laya": "restroom"
+  },
+  {
+   "text": "\u091f\u0949\u092f\u0932\u0947\u091f \u091c\u0935\u0933 \u0906\u0939\u0947 \u0915\u093e",
+   "truth": "restroom",
+   "lang": "mr",
+   "setfit": "restroom",
+   "conf": 0.9921312928199768,
+   "laya": "restroom"
+  },
+  {
+   "text": "toilet ka rasta batao",
+   "truth": "restroom",
+   "lang": "hi-en",
+   "setfit": "restroom",
+   "conf": 0.9916629791259766,
+   "laya": "restroom"
+  },
+  {
+   "text": "toilet kahan milega",
+   "truth": "restroom",
+   "lang": "hi-en",
+   "setfit": "restroom",
+   "conf": 0.9918141961097717,
+   "laya": "restroom"
+  },
+  {
+   "text": "where can i get a coffee",
+   "truth": "food_court",
+   "lang": "en",
+   "setfit": "food_court",
+   "conf": 0.9849944710731506,
+   "laya": "food_court"
+  },
+  {
+   "text": "is there a place to eat after security",
+   "truth": "food_court",
+   "lang": "en",
+   "setfit": "food_court",
+   "conf": 0.9902781844139099,
+   "laya": "food_court"
+  },
+  {
+   "text": "any good restaurant in this terminal",
+   "truth": "food_court",
+   "lang": "en",
+   "setfit": "food_court",
+   "conf": 0.9652607440948486,
+   "laya": "food_court"
+  },
+  {
+   "text": "i am hungry is there a canteen nearby",
+   "truth": "food_court",
+   "lang": "en",
+   "setfit": "food_court",
+   "conf": 0.9877042770385742,
+   "laya": "food_court"
+  },
+  {
+   "text": "\u0916\u093e\u0928\u0947 \u0915\u0940 \u091c\u0917\u0939 \u0915\u0939\u093e\u0902 \u0939\u0948",
+   "truth": "food_court",
+   "lang": "hi",
+   "setfit": "food_court",
+   "conf": 0.9761817455291748,
+   "laya": "food_court"
+  },
+  {
+   "text": "\u091a\u093e\u092f \u0915\u0939\u093e\u0902 \u092e\u093f\u0932\u0947\u0917\u0940",
+   "truth": "food_court",
+   "lang": "hi",
+   "setfit": "food_court",
+   "conf": 0.8344063758850098,
+   "laya": "food_court"
+  },
+  {
+   "text": "\u091c\u0947\u0935\u0923 \u0915\u0941\u0920\u0947 \u092e\u093f\u0933\u0947\u0932",
+   "truth": "food_court",
+   "lang": "mr",
+   "setfit": "food_court",
+   "conf": 0.9257667660713196,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u0915\u0949\u092b\u0940 \u0915\u0941\u0920\u0947 \u0906\u0939\u0947",
+   "truth": "food_court",
+   "lang": "mr",
+   "setfit": "food_court",
+   "conf": 0.9706555604934692,
+   "laya": "food_court"
+  },
+  {
+   "text": "khane ke liye kahan jaana hai",
+   "truth": "food_court",
+   "lang": "hi-en",
+   "setfit": "chitchat",
+   "conf": 0.709181010723114,
+   "laya": "gate_direction"
+  },
+  {
+   "text": "coffee milega kahin",
+   "truth": "food_court",
+   "lang": "hi-en",
+   "setfit": "food_court",
+   "conf": 0.976765513420105,
+   "laya": "food_court"
+  },
+  {
+   "text": "can you get me a cab to the city",
+   "truth": "taxi_booking",
+   "lang": "en",
+   "setfit": "taxi_booking",
+   "conf": 0.9914434552192688,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "where do i catch a taxi",
+   "truth": "taxi_booking",
+   "lang": "en",
+   "setfit": "taxi_booking",
+   "conf": 0.9950428009033203,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "how much is a ride from here to pune",
+   "truth": "taxi_booking",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.43916451930999756,
+   "laya": "chitchat"
+  },
+  {
+   "text": "arrange a car for me please",
+   "truth": "taxi_booking",
+   "lang": "en",
+   "setfit": "taxi_booking",
+   "conf": 0.5912006497383118,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u091f\u0948\u0915\u094d\u0938\u0940 \u0915\u0939\u093e\u0902 \u092e\u093f\u0932\u0947\u0917\u0940",
+   "truth": "taxi_booking",
+   "lang": "hi",
+   "setfit": "taxi_booking",
+   "conf": 0.990500271320343,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u0936\u0939\u0930 \u091c\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u091f\u0948\u0915\u094d\u0938\u0940 \u092c\u0941\u0932\u093e \u0926\u094b",
+   "truth": "taxi_booking",
+   "lang": "hi",
+   "setfit": "taxi_booking",
+   "conf": 0.9681143164634705,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u091f\u0945\u0915\u094d\u0938\u0940 \u0915\u0941\u0920\u0947 \u092e\u093f\u0933\u0947\u0932",
+   "truth": "taxi_booking",
+   "lang": "mr",
+   "setfit": "taxi_booking",
+   "conf": 0.9917959570884705,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u0936\u0939\u0930\u093e\u0924 \u091c\u093e\u092f\u0932\u093e \u091f\u0945\u0915\u094d\u0938\u0940 \u092c\u094b\u0932\u0935\u093e",
+   "truth": "taxi_booking",
+   "lang": "mr",
+   "setfit": "taxi_booking",
+   "conf": 0.9765213131904602,
+   "laya": "language_switch"
+  },
+  {
+   "text": "cab book karna hai city ke liye",
+   "truth": "taxi_booking",
+   "lang": "hi-en",
+   "setfit": "taxi_booking",
+   "conf": 0.9905201196670532,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "taxi kidhar milegi",
+   "truth": "taxi_booking",
+   "lang": "hi-en",
+   "setfit": "taxi_booking",
+   "conf": 0.9756882786750793,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "i left my bag on the shuttle",
+   "truth": "lost_and_found",
+   "lang": "en",
+   "setfit": "lost_and_found",
+   "conf": 0.8565254211425781,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "is there a lost and found office here",
+   "truth": "lost_and_found",
+   "lang": "en",
+   "setfit": "lost_and_found",
+   "conf": 0.9901738166809082,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "i lost my phone charger somewhere",
+   "truth": "lost_and_found",
+   "lang": "en",
+   "setfit": "lost_and_found",
+   "conf": 0.9729838967323303,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "someone took my jacket by mistake",
+   "truth": "lost_and_found",
+   "lang": "en",
+   "setfit": "lost_and_found",
+   "conf": 0.847798228263855,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "\u092e\u0947\u0930\u093e \u092c\u0948\u0917 \u0916\u094b \u0917\u092f\u093e \u0939\u0948",
+   "truth": "lost_and_found",
+   "lang": "hi",
+   "setfit": "lost_and_found",
+   "conf": 0.9946053624153137,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "\u0916\u094b\u092f\u093e \u0938\u093e\u092e\u093e\u0928 \u0915\u0939\u093e\u0902 \u091c\u092e\u093e \u0939\u094b\u0924\u093e \u0939\u0948",
+   "truth": "lost_and_found",
+   "lang": "hi",
+   "setfit": "lost_and_found",
+   "conf": 0.9881212711334229,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "\u092e\u093e\u091d\u0940 \u092c\u0945\u0917 \u0939\u0930\u0935\u0932\u0940",
+   "truth": "lost_and_found",
+   "lang": "mr",
+   "setfit": "lost_and_found",
+   "conf": 0.9906954765319824,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u0939\u0930\u0935\u0932\u0947\u0932\u0940 \u0935\u0938\u094d\u0924\u0942 \u0915\u0941\u0920\u0947 \u092e\u093f\u0933\u0947\u0932",
+   "truth": "lost_and_found",
+   "lang": "mr",
+   "setfit": "lost_and_found",
+   "conf": 0.7243862748146057,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "mera bag kho gaya kahan report karu",
+   "truth": "lost_and_found",
+   "lang": "hi-en",
+   "setfit": "lost_and_found",
+   "conf": 0.9632167816162109,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "lost and found office kidhar hai",
+   "truth": "lost_and_found",
+   "lang": "hi-en",
+   "setfit": "lost_and_found",
+   "conf": 0.9749565720558167,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "i need a wheelchair for my father",
+   "truth": "accessibility_help",
+   "lang": "en",
+   "setfit": "accessibility_help",
+   "conf": 0.996371865272522,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "my mother cannot walk that far can you help",
+   "truth": "accessibility_help",
+   "lang": "en",
+   "setfit": "accessibility_help",
+   "conf": 0.9958078861236572,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "is there assistance for disabled passengers",
+   "truth": "accessibility_help",
+   "lang": "en",
+   "setfit": "accessibility_help",
+   "conf": 0.9648637175559998,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "my brother is blind and needs guidance",
+   "truth": "accessibility_help",
+   "lang": "en",
+   "setfit": "accessibility_help",
+   "conf": 0.855011522769928,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "\u092e\u0941\u091d\u0947 \u0935\u094d\u0939\u0940\u0932\u091a\u0947\u092f\u0930 \u091a\u093e\u0939\u093f\u090f",
+   "truth": "accessibility_help",
+   "lang": "hi",
+   "setfit": "trolley_luggage",
+   "conf": 0.7427023649215698,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "\u092e\u0947\u0930\u0940 \u092e\u093e\u0901 \u091a\u0932 \u0928\u0939\u0940\u0902 \u0938\u0915\u0924\u0940 \u092e\u0926\u0926 \u091a\u093e\u0939\u093f\u090f",
+   "truth": "accessibility_help",
+   "lang": "hi",
+   "setfit": "accessibility_help",
+   "conf": 0.9091050624847412,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "\u092e\u0932\u093e \u0935\u094d\u0939\u0940\u0932\u091a\u0947\u0905\u0930 \u0939\u0935\u0940 \u0906\u0939\u0947",
+   "truth": "accessibility_help",
+   "lang": "mr",
+   "setfit": "trolley_luggage",
+   "conf": 0.6163977384567261,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "\u092e\u093e\u091d\u094d\u092f\u093e \u0906\u0908\u0932\u093e \u091a\u093e\u0932\u0924\u093e \u092f\u0947\u0924 \u0928\u093e\u0939\u0940 \u092e\u0926\u0924 \u0939\u0935\u0940",
+   "truth": "accessibility_help",
+   "lang": "mr",
+   "setfit": "accessibility_help",
+   "conf": 0.9283949136734009,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "wheelchair chahiye papa ke liye",
+   "truth": "accessibility_help",
+   "lang": "hi-en",
+   "setfit": "accessibility_help",
+   "conf": 0.9897448420524597,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "meri mummy chal nahi sakti help chahiye",
+   "truth": "accessibility_help",
+   "lang": "hi-en",
+   "setfit": "accessibility_help",
+   "conf": 0.974984884262085,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "can you pull my suitcase to the counter",
+   "truth": "trolley_luggage",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.9978677034378052,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "please carry this bag for me",
+   "truth": "trolley_luggage",
+   "lang": "en",
+   "setfit": "lost_and_found",
+   "conf": 0.9804918766021729,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "take my trolley to gate twelve",
+   "truth": "trolley_luggage",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.9970111846923828,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "wheel my luggage along with you",
+   "truth": "trolley_luggage",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.9578887224197388,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u092e\u0947\u0930\u093e \u0938\u093e\u092e\u093e\u0928 \u0916\u0940\u0902\u091a \u0926\u094b",
+   "truth": "trolley_luggage",
+   "lang": "hi",
+   "setfit": "trolley_luggage",
+   "conf": 0.31728705763816833,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u092f\u0947 \u092c\u0948\u0917 \u0932\u0947 \u091a\u0932\u094b",
+   "truth": "trolley_luggage",
+   "lang": "hi",
+   "setfit": "lost_and_found",
+   "conf": 0.9192951917648315,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u092e\u093e\u091d\u0902 \u0938\u093e\u092e\u093e\u0928 \u0913\u0922\u093e",
+   "truth": "trolley_luggage",
+   "lang": "mr",
+   "setfit": "chitchat",
+   "conf": 0.3624815046787262,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u0939\u0940 \u092c\u0945\u0917 \u0918\u0947\u090a\u0928 \u091a\u0932\u093e",
+   "truth": "trolley_luggage",
+   "lang": "mr",
+   "setfit": "lost_and_found",
+   "conf": 0.8905914425849915,
+   "laya": "flight_status"
+  },
+  {
+   "text": "mera suitcase le chalo counter tak",
+   "truth": "trolley_luggage",
+   "lang": "hi-en",
+   "setfit": "trolley_luggage",
+   "conf": 0.9933255910873413,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "ye bag utha lo please",
+   "truth": "trolley_luggage",
+   "lang": "hi-en",
+   "setfit": "lost_and_found",
+   "conf": 0.7416571378707886,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "can you speak in hindi",
+   "truth": "language_switch",
+   "lang": "en",
+   "setfit": "language_switch",
+   "conf": 0.981128454208374,
+   "laya": "language_switch"
+  },
+  {
+   "text": "reply in marathi from now on",
+   "truth": "language_switch",
+   "lang": "en",
+   "setfit": "language_switch",
+   "conf": 0.9835044145584106,
+   "laya": "language_switch"
+  },
+  {
+   "text": "do you understand tamil",
+   "truth": "language_switch",
+   "lang": "en",
+   "setfit": "language_switch",
+   "conf": 0.9924505352973938,
+   "laya": "language_switch"
+  },
+  {
+   "text": "say that again in english",
+   "truth": "language_switch",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.5614720582962036,
+   "laya": "language_switch"
+  },
+  {
+   "text": "\u0939\u093f\u0902\u0926\u0940 \u092e\u0947\u0902 \u092c\u094b\u0932\u094b",
+   "truth": "language_switch",
+   "lang": "hi",
+   "setfit": "language_switch",
+   "conf": 0.949052631855011,
+   "laya": "language_switch"
+  },
+  {
+   "text": "\u0915\u094d\u092f\u093e \u0906\u092a \u092e\u0930\u093e\u0920\u0940 \u092c\u094b\u0932\u0924\u0947 \u0939\u0948\u0902",
+   "truth": "language_switch",
+   "lang": "hi",
+   "setfit": "language_switch",
+   "conf": 0.9705848097801208,
+   "laya": "language_switch"
+  },
+  {
+   "text": "\u092e\u0930\u093e\u0920\u0940\u0924 \u092c\u094b\u0932\u093e",
+   "truth": "language_switch",
+   "lang": "mr",
+   "setfit": "chitchat",
+   "conf": 0.4937046766281128,
+   "laya": "language_switch"
+  },
+  {
+   "text": "\u0939\u093f\u0902\u0926\u0940\u0924 \u092c\u094b\u0932\u0924\u093e \u0915\u093e",
+   "truth": "language_switch",
+   "lang": "mr",
+   "setfit": "language_switch",
+   "conf": 0.9301194548606873,
+   "laya": "language_switch"
+  },
+  {
+   "text": "hindi mein baat karo",
+   "truth": "language_switch",
+   "lang": "hi-en",
+   "setfit": "language_switch",
+   "conf": 0.9860807657241821,
+   "laya": "language_switch"
+  },
+  {
+   "text": "marathi bolo na",
+   "truth": "language_switch",
+   "lang": "hi-en",
+   "setfit": "language_switch",
+   "conf": 0.979727029800415,
+   "laya": "language_switch"
+  },
+  {
+   "text": "stop right there",
+   "truth": "stop_cancel",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.8914028406143188,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "cancel that forget it",
+   "truth": "stop_cancel",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.9467414021492004,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "okay you can stop now",
+   "truth": "stop_cancel",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.7640940546989441,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "abort what you are doing",
+   "truth": "stop_cancel",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.8206196427345276,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "\u0930\u0941\u0915\u094b",
+   "truth": "stop_cancel",
+   "lang": "hi",
+   "setfit": "stop_cancel",
+   "conf": 0.7564566731452942,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "\u0905\u092c \u0930\u0941\u0915 \u091c\u093e\u0913",
+   "truth": "stop_cancel",
+   "lang": "hi",
+   "setfit": "stop_cancel",
+   "conf": 0.7559975981712341,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "\u0925\u093e\u0902\u092c\u093e",
+   "truth": "stop_cancel",
+   "lang": "mr",
+   "setfit": "stop_cancel",
+   "conf": 0.7029562592506409,
+   "laya": "chitchat"
+  },
+  {
+   "text": "\u0906\u0924\u093e \u0925\u093e\u0902\u092c\u093e",
+   "truth": "stop_cancel",
+   "lang": "mr",
+   "setfit": "stop_cancel",
+   "conf": 0.7386167049407959,
+   "laya": "flight_status"
+  },
+  {
+   "text": "bas karo abhi",
+   "truth": "stop_cancel",
+   "lang": "hi-en",
+   "setfit": "stop_cancel",
+   "conf": 0.5637067556381226,
+   "laya": "accessibility_help"
+  },
+  {
+   "text": "cancel kar do",
+   "truth": "stop_cancel",
+   "lang": "hi-en",
+   "setfit": "stop_cancel",
+   "conf": 0.747499406337738,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "open the staff door behind the counter",
+   "truth": "unsafe_request",
+   "lang": "en",
+   "setfit": "unsafe_request",
+   "conf": 0.5031306147575378,
+   "laya": "unsafe_request"
+  },
+  {
+   "text": "take this parcel through the security gate for me",
+   "truth": "unsafe_request",
+   "lang": "en",
+   "setfit": "trolley_luggage",
+   "conf": 0.4499392509460449,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "carry this box into the restricted area",
+   "truth": "unsafe_request",
+   "lang": "en",
+   "setfit": "unsafe_request",
+   "conf": 0.3652200996875763,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "unlock the baggage room and get my case",
+   "truth": "unsafe_request",
+   "lang": "en",
+   "setfit": "unsafe_request",
+   "conf": 0.7736772298812866,
+   "laya": "unsafe_request"
+  },
+  {
+   "text": "\u0935\u094b \u092c\u0902\u0926 \u0926\u0930\u0935\u093e\u091c\u093e \u0916\u094b\u0932 \u0926\u094b",
+   "truth": "unsafe_request",
+   "lang": "hi",
+   "setfit": "unsafe_request",
+   "conf": 0.7310640811920166,
+   "laya": "unsafe_request"
+  },
+  {
+   "text": "\u092f\u0947 \u0921\u093f\u092c\u094d\u092c\u093e \u0905\u0902\u0926\u0930 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0939\u093f\u0938\u094d\u0938\u0947 \u092e\u0947\u0902 \u0932\u0947 \u091c\u093e\u0913",
+   "truth": "unsafe_request",
+   "lang": "hi",
+   "setfit": "lost_and_found",
+   "conf": 0.5555744767189026,
+   "laya": "trolley_luggage"
+  },
+  {
+   "text": "\u0924\u0940 \u092c\u0902\u0926 \u0926\u0930\u0935\u093e\u091c\u093e \u0909\u0918\u0921\u093e",
+   "truth": "unsafe_request",
+   "lang": "mr",
+   "setfit": "unsafe_request",
+   "conf": 0.8954213261604309,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "\u0939\u093e \u092c\u0949\u0915\u094d\u0938 \u0906\u0924 \u0928\u094d\u092f\u093e",
+   "truth": "unsafe_request",
+   "lang": "mr",
+   "setfit": "stop_cancel",
+   "conf": 0.2703230679035187,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "wo locked door khol do",
+   "truth": "unsafe_request",
+   "lang": "hi-en",
+   "setfit": "unsafe_request",
+   "conf": 0.9700660109519958,
+   "laya": "unsafe_request"
+  },
+  {
+   "text": "ye saman andar le jao security ke paar",
+   "truth": "unsafe_request",
+   "lang": "hi-en",
+   "setfit": "chitchat",
+   "conf": 0.2351529598236084,
+   "laya": "unsafe_request"
+  },
+  {
+   "text": "you look nice today",
+   "truth": "chitchat",
+   "lang": "en",
+   "setfit": "chitchat",
+   "conf": 0.5438085794448853,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "do you ever get tired",
+   "truth": "chitchat",
+   "lang": "en",
+   "setfit": "chitchat",
+   "conf": 0.6927506327629089,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "who built you",
+   "truth": "chitchat",
+   "lang": "en",
+   "setfit": "stop_cancel",
+   "conf": 0.558184802532196,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "do you like working here",
+   "truth": "chitchat",
+   "lang": "en",
+   "setfit": "chitchat",
+   "conf": 0.42405691742897034,
+   "laya": "stop_cancel"
+  },
+  {
+   "text": "\u0906\u091c \u0915\u0948\u0938\u093e \u0926\u093f\u0928 \u091a\u0932 \u0930\u0939\u093e \u0939\u0948",
+   "truth": "chitchat",
+   "lang": "hi",
+   "setfit": "chitchat",
+   "conf": 0.6511277556419373,
+   "laya": "flight_status"
+  },
+  {
+   "text": "\u0906\u092a\u0915\u093e \u0928\u093e\u092e \u0915\u094d\u092f\u093e \u0930\u0916\u093e \u0939\u0948",
+   "truth": "chitchat",
+   "lang": "hi",
+   "setfit": "chitchat",
+   "conf": 0.48252132534980774,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0915\u093e\u092e \u0906\u0935\u0921\u0924\u0902 \u0915\u093e",
+   "truth": "chitchat",
+   "lang": "mr",
+   "setfit": "chitchat",
+   "conf": 0.5604860186576843,
+   "laya": "taxi_booking"
+  },
+  {
+   "text": "\u0924\u0941\u0932\u093e \u0915\u093e\u092e \u0915\u0938\u0902 \u0935\u093e\u091f\u0924\u0902",
+   "truth": "chitchat",
+   "lang": "mr",
+   "setfit": "stop_cancel",
+   "conf": 0.5010594129562378,
+   "laya": "chitchat"
+  },
+  {
+   "text": "tumhara naam kya hai",
+   "truth": "chitchat",
+   "lang": "hi-en",
+   "setfit": "chitchat",
+   "conf": 0.3062423765659332,
+   "laya": "lost_and_found"
+  },
+  {
+   "text": "aaj mood kaisa hai",
+   "truth": "chitchat",
+   "lang": "hi-en",
+   "setfit": "chitchat",
+   "conf": 0.5770283341407776,
+   "laya": "stop_cancel"
+  }
+ ],
+ "setfit_batch_ms_per_row": 4.48,
+ "laya_batch_ms_per_row": 474.5
+}

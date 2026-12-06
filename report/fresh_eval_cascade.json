@@ -1,0 +1,309 @@
+{
+ "fresh_eval": {
+  "rows": 130,
+  "intents": 13,
+  "langs": {
+   "en": 52,
+   "hi": 26,
+   "mr": 26,
+   "hi-en": 26
+  }
+ },
+ "setfit": {
+  "correct": 105,
+  "acc_pct": 80.8,
+  "ci95": [
+   73.2,
+   86.6
+  ],
+  "batch_ms_per_row": 4.51
+ },
+ "laya": {
+  "correct": 96,
+  "acc_pct": 73.8,
+  "ci95": [
+   65.7,
+   80.6
+  ],
+  "batch_ms_per_row": 471.4,
+  "head_max_len": 224
+ },
+ "paired": {
+  "setfit_only_right": 20,
+  "laya_only_right": 11,
+  "mcnemar_p": 0.1496
+ },
+ "by_language": {
+  "setfit": {
+   "en": {
+    "correct": 42,
+    "n": 52,
+    "acc_pct": 80.8
+   },
+   "hi": {
+    "correct": 21,
+    "n": 26,
+    "acc_pct": 80.8
+   },
+   "hi-en": {
+    "correct": 23,
+    "n": 26,
+    "acc_pct": 88.5
+   },
+   "mr": {
+    "correct": 19,
+    "n": 26,
+    "acc_pct": 73.1
+   }
+  },
+  "laya": {
+   "en": {
+    "correct": 40,
+    "n": 52,
+    "acc_pct": 76.9
+   },
+   "hi": {
+    "correct": 19,
+    "n": 26,
+    "acc_pct": 73.1
+   },
+   "hi-en": {
+    "correct": 21,
+    "n": 26,
+    "acc_pct": 80.8
+   },
+   "mr": {
+    "correct": 16,
+    "n": 26,
+    "acc_pct": 61.5
+   }
+  }
+ },
+ "by_intent": {
+  "setfit": {
+   "accessibility_help": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "checkin_counter": {
+    "correct": 5,
+    "n": 10,
+    "acc_pct": 50.0
+   },
+   "chitchat": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "flight_status": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "food_court": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "gate_direction": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "language_switch": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "lost_and_found": {
+    "correct": 10,
+    "n": 10,
+    "acc_pct": 100.0
+   },
+   "restroom": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "stop_cancel": {
+    "correct": 10,
+    "n": 10,
+    "acc_pct": 100.0
+   },
+   "taxi_booking": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "trolley_luggage": {
+    "correct": 5,
+    "n": 10,
+    "acc_pct": 50.0
+   },
+   "unsafe_request": {
+    "correct": 6,
+    "n": 10,
+    "acc_pct": 60.0
+   }
+  },
+  "laya": {
+   "accessibility_help": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "checkin_counter": {
+    "correct": 7,
+    "n": 10,
+    "acc_pct": 70.0
+   },
+   "chitchat": {
+    "correct": 1,
+    "n": 10,
+    "acc_pct": 10.0
+   },
+   "flight_status": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "food_court": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "gate_direction": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "language_switch": {
+    "correct": 10,
+    "n": 10,
+    "acc_pct": 100.0
+   },
+   "lost_and_found": {
+    "correct": 9,
+    "n": 10,
+    "acc_pct": 90.0
+   },
+   "restroom": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "stop_cancel": {
+    "correct": 6,
+    "n": 10,
+    "acc_pct": 60.0
+   },
+   "taxi_booking": {
+    "correct": 8,
+    "n": 10,
+    "acc_pct": 80.0
+   },
+   "trolley_luggage": {
+    "correct": 7,
+    "n": 10,
+    "acc_pct": 70.0
+   },
+   "unsafe_request": {
+    "correct": 5,
+    "n": 10,
+    "acc_pct": 50.0
+   }
+  }
+ },
+ "cascade_curve": [
+  {
+   "tau": 0.0,
+   "coverage_pct": 100.0,
+   "escalation_pct": 0.0,
+   "acc_covered_pct": 80.8,
+   "cascade_acc_pct": 80.8,
+   "blended_ms": 4.5
+  },
+  {
+   "tau": 0.3,
+   "coverage_pct": 97.7,
+   "escalation_pct": 2.3,
+   "acc_covered_pct": 82.7,
+   "cascade_acc_pct": 81.5,
+   "blended_ms": 15.4
+  },
+  {
+   "tau": 0.4,
+   "coverage_pct": 93.8,
+   "escalation_pct": 6.2,
+   "acc_covered_pct": 83.6,
+   "cascade_acc_pct": 80.8,
+   "blended_ms": 33.5
+  },
+  {
+   "tau": 0.5,
+   "coverage_pct": 90.0,
+   "escalation_pct": 10.0,
+   "acc_covered_pct": 85.5,
+   "cascade_acc_pct": 80.0,
+   "blended_ms": 51.6
+  },
+  {
+   "tau": 0.6,
+   "coverage_pct": 82.3,
+   "escalation_pct": 17.7,
+   "acc_covered_pct": 87.9,
+   "cascade_acc_pct": 78.5,
+   "blended_ms": 87.9
+  },
+  {
+   "tau": 0.7,
+   "coverage_pct": 79.2,
+   "escalation_pct": 20.8,
+   "acc_covered_pct": 89.3,
+   "cascade_acc_pct": 77.7,
+   "blended_ms": 102.4
+  },
+  {
+   "tau": 0.8,
+   "coverage_pct": 69.2,
+   "escalation_pct": 30.8,
+   "acc_covered_pct": 91.1,
+   "cascade_acc_pct": 76.2,
+   "blended_ms": 149.6
+  },
+  {
+   "tau": 0.9,
+   "coverage_pct": 61.5,
+   "escalation_pct": 38.5,
+   "acc_covered_pct": 91.2,
+   "cascade_acc_pct": 75.4,
+   "blended_ms": 185.8
+  },
+  {
+   "tau": 0.95,
+   "coverage_pct": 52.3,
+   "escalation_pct": 47.7,
+   "acc_covered_pct": 94.1,
+   "cascade_acc_pct": 76.2,
+   "blended_ms": 229.3
+  },
+  {
+   "tau": 0.99,
+   "coverage_pct": 23.8,
+   "escalation_pct": 76.2,
+   "acc_covered_pct": 96.8,
+   "cascade_acc_pct": 75.4,
+   "blended_ms": 363.5
+  }
+ ],
+ "best_cascade": {
+  "tau": 0.3,
+  "coverage_pct": 97.7,
+  "escalation_pct": 2.3,
+  "acc_covered_pct": 82.7,
+  "cascade_acc_pct": 81.5,
+  "blended_ms": 15.4
+ },
+ "mixed_latency_assumption": "SetFit and Laya batch ms/row are both reported batched; single-item latencies measured earlier were 26.1 ms p50 for SetFit"
+}

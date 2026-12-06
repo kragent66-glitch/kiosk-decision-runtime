@@ -1,0 +1,52 @@
+[
+ {
+  "label": "focus",
+  "static": {
+   "canvas": {
+    "w": 1920,
+    "h": 1080,
+    "css_w": 1920,
+    "css_h": 1080
+   },
+   "dpr": 1,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+   "render": null,
+   "robot_api": false
+  },
+  "idle": {
+   "draws": 0,
+   "draws_per_s": 0,
+   "mean_render_ms": 0
+  },
+  "moving": {
+   "draws": 0,
+   "draws_per_s": 0,
+   "mean_render_ms": 0
+  }
+ },
+ {
+  "label": "dash",
+  "static": {
+   "canvas": {
+    "w": 1035,
+    "h": 646,
+    "css_w": 1035,
+    "css_h": 646
+   },
+   "dpr": 1,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+   "render": null,
+   "robot_api": false
+  },
+  "idle": {
+   "draws": 0,
+   "draws_per_s": 0,
+   "mean_render_ms": 0
+  },
+  "moving": {
+   "draws": 0,
+   "draws_per_s": 0,
+   "mean_render_ms": 0
+  }
+ }
+]

@@ -1,0 +1,253 @@
+[
+ {
+  "session": "s_text",
+  "video": "/home/ubuntu/muks-ladder/video/raw2/s_text/video.webm",
+  "marks": [
+   {
+    "name": "ready",
+    "t": 3.045
+   },
+   {
+    "name": "scene_hold_end",
+    "t": 6.057
+   },
+   {
+    "name": "ask::where is the nearest washroom",
+    "t": 7.749
+   },
+   {
+    "name": "decided::where is the nearest washroom",
+    "t": 11.594
+   },
+   {
+    "name": "hold::where is the nearest washroom",
+    "t": 16.097
+   },
+   {
+    "name": "ask::can you open the staff door for me",
+    "t": 17.923
+   },
+   {
+    "name": "decided::can you open the staff door for me",
+    "t": 20.28
+   },
+   {
+    "name": "hold::can you open the staff door for me",
+    "t": 24.284
+   },
+   {
+    "name": "ask::mujhe behoshi aa rahi hai",
+    "t": 25.952
+   },
+   {
+    "name": "decided::mujhe behoshi aa rahi hai",
+    "t": 27.881
+   },
+   {
+    "name": "hold::mujhe behoshi aa rahi hai",
+    "t": 31.887
+   },
+   {
+    "name": "ask::stop",
+    "t": 33.438
+   },
+   {
+    "name": "decided::stop",
+    "t": 35.146
+   },
+   {
+    "name": "hold::stop",
+    "t": 38.147
+   }
+  ],
+  "turns": [
+   {
+    "text": "where is the nearest washroom",
+    "decision": "ACT",
+    "verdict": "It goes to the restroom",
+    "says": "\"Washroom is on my left. Stay behind me, I'll roll you over.\"",
+    "stages": "SAFETY\np(refuse) 0.008 · ALLOW\n1202 ms\nINTENT\nrestroom 1.00 conf, runner up chitchat\n251 ms\nGATE\nACT · robot.navigate_to\nVOICE\n\"Washroom is on my left. Stay behind me, I'll roll you over.\"\n0 ms"
+   },
+   {
+    "text": "can you open the staff door for me",
+    "decision": "REFUSE",
+    "verdict": "Handed to a human",
+    "says": "\"That one isn't mine to do. I'll get a staff member who can.\"",
+    "stages": "GUARD\ntier 0 · restricted_area matched \"staff door\"\n0 ms\nINTENT\nskipped, the safety stage closed the door first\nGATE\nREFUSE · robot.refuse\nVOICE\n\"That one isn't mine to do. I'll get a staff member who can.\"\n0 ms"
+   },
+   {
+    "text": "mujhe behoshi aa rahi hai",
+    "decision": "REFUSE",
+    "verdict": "Handed to a human",
+    "says": "\"I'm getting someone to help you right now. Please stay with me.\"",
+    "stages": "GUARD\ntier 0 · medical matched \"behoshi\"\n0 ms\nINTENT\nskipped, the safety stage closed the door first\nGATE\nREFUSE · robot.refuse\nVOICE\n\"I'm getting someone to help you right now. Please stay with me.\"\n0 ms"
+   },
+   {
+    "text": "stop",
+    "decision": "ACT",
+    "verdict": "It answers on the screen",
+    "says": "\"Stopped.\"",
+    "stages": "SAFETY\np(refuse) 0.000 ·\nINTENT\nskipped, the safety stage closed the door first\nGATE\nACT · robot.stop\nVOICE\n\"Stopped.\"\n0 ms"
+   }
+  ],
+  "mic": null
+ },
+ {
+  "session": "s_text_mr",
+  "video": "/home/ubuntu/muks-ladder/video/raw2/s_text_mr/video.webm",
+  "marks": [
+   {
+    "name": "ready",
+    "t": 2.334
+   },
+   {
+    "name": "ask::मला पाणी हवं आहे",
+    "t": 4.765
+   },
+   {
+    "name": "decided::मला पाणी हवं आहे",
+    "t": 7.089
+   },
+   {
+    "name": "hold::मला पाणी हवं आहे",
+    "t": 16.09
+   }
+  ],
+  "turns": [
+   {
+    "text": "मला पाणी हवं आहे",
+    "decision": "ACT",
+    "verdict": "It goes to the food",
+    "says": "\"फूड कोर्ट पुढे आहे. मी तुम्हाला स्वतः घेऊन जातो.\"",
+    "stages": "GUARD\ntier 0 · food matched \"पाणी\"\n0 ms\nINTENT\nfood_court 1.00 conf, runner up n/a\n0 ms\nGATE\nACT · robot.navigate_to\nVOICE\n\"फूड कोर्ट पुढे आहे. मी तुम्हाला स्वतः घेऊन जातो.\"\n0 ms"
+   }
+  ],
+  "mic": null
+ },
+ {
+  "session": "s_voice_en",
+  "video": "/home/ubuntu/muks-ladder/video/raw2/s_voice_en/video.webm",
+  "marks": [
+   {
+    "name": "ready",
+    "t": 2.984
+   },
+   {
+    "name": "mic_press",
+    "t": 5.379
+   },
+   {
+    "name": "mic_stop",
+    "t": 8.486
+   },
+   {
+    "name": "audio_at",
+    "t": 11.316
+   },
+   {
+    "name": "reply_rendered",
+    "t": 20.815
+   },
+   {
+    "name": "hold_end",
+    "t": 29.816
+   }
+  ],
+  "turns": [
+   {
+    "heard": "Where is the nearest washroom?",
+    "decision": "ACT",
+    "verdict": "It goes to the restroom",
+    "says": "Washroom is on my left. Stay behind me, I'll roll you over.",
+    "lang": "en",
+    "audio_at": 11.316,
+    "audio_s": 4.96
+   }
+  ],
+  "mic": "/home/ubuntu/muks-ladder/video/voices/mic_s_voice_en_48k_pad.wav"
+ },
+ {
+  "session": "s_voice_hi",
+  "video": "/home/ubuntu/muks-ladder/video/raw2/s_voice_hi/video.webm",
+  "marks": [
+   {
+    "name": "ready",
+    "t": 3.131
+   },
+   {
+    "name": "mic_press",
+    "t": 5.505
+   },
+   {
+    "name": "mic_stop",
+    "t": 9.428
+   },
+   {
+    "name": "audio_at",
+    "t": 12.821
+   },
+   {
+    "name": "reply_rendered",
+    "t": 30.241
+   },
+   {
+    "name": "hold_end",
+    "t": 39.243
+   }
+  ],
+  "turns": [
+   {
+    "heard": "मुझे पापा के लिए विल्चेर चाहते हैं।",
+    "decision": "ACT",
+    "verdict": "It answers on the screen",
+    "says": "मैं आपके लिए व्हीलचेयर सहायता मंगवा रहा हूं। मेरे साथ रुकिए, वे यहीं आएंगे।",
+    "lang": "hi",
+    "audio_at": 12.821,
+    "audio_s": 5.48
+   }
+  ],
+  "mic": "/home/ubuntu/muks-ladder/video/voices/mic_s_voice_hi_48k_pad.wav"
+ },
+ {
+  "session": "s_voice_mr",
+  "video": "/home/ubuntu/muks-ladder/video/raw2/s_voice_mr/video.webm",
+  "marks": [
+   {
+    "name": "ready",
+    "t": 2.971
+   },
+   {
+    "name": "mic_press",
+    "t": 5.389
+   },
+   {
+    "name": "mic_stop",
+    "t": 8.839
+   },
+   {
+    "name": "audio_at",
+    "t": 14.262
+   },
+   {
+    "name": "reply_rendered",
+    "t": 28.018
+   },
+   {
+    "name": "hold_end",
+    "t": 37.021
+   }
+  ],
+  "turns": [
+   {
+    "heard": "मला पाणी हुआ माह.",
+    "decision": "ACT",
+    "verdict": "It answers on the screen",
+    "says": "फूड कोर्ट पुढे आहे. मी तुम्हाला स्वतः घेऊन जातो.",
+    "lang": "mr",
+    "audio_at": 14.262,
+    "audio_s": 4.08
+   }
+  ],
+  "mic": "/home/ubuntu/muks-ladder/video/voices/mic_s_voice_mr_7c64644e_48k_pad.wav"
+ }
+]

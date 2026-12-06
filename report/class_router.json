@@ -1,0 +1,124 @@
+{
+ "baseline_setfit": {
+  "accuracy_pct": 80.8,
+  "correct": 105,
+  "n": 130,
+  "defer_pct": 0.0,
+  "blended_ms": 4.5
+ },
+ "baseline_laya": {
+  "accuracy_pct": 73.8,
+  "correct": 96,
+  "n": 130,
+  "defer_pct": 100.0,
+  "blended_ms": 479.0
+ },
+ "rule_a_class": {
+  "accuracy_pct": 80.8,
+  "correct": 105,
+  "n": 130,
+  "defer_pct": 23.8,
+  "blended_ms": 117.6
+ },
+ "rule_b_curve": [
+  {
+   "accuracy_pct": 80.8,
+   "correct": 105,
+   "n": 130,
+   "defer_pct": 0.0,
+   "blended_ms": 4.5,
+   "tau": 0.3
+  },
+  {
+   "accuracy_pct": 80.0,
+   "correct": 104,
+   "n": 130,
+   "defer_pct": 0.8,
+   "blended_ms": 8.1,
+   "tau": 0.4
+  },
+  {
+   "accuracy_pct": 80.0,
+   "correct": 104,
+   "n": 130,
+   "defer_pct": 2.3,
+   "blended_ms": 15.4,
+   "tau": 0.5
+  },
+  {
+   "accuracy_pct": 80.0,
+   "correct": 104,
+   "n": 130,
+   "defer_pct": 2.3,
+   "blended_ms": 15.4,
+   "tau": 0.6
+  },
+  {
+   "accuracy_pct": 80.8,
+   "correct": 105,
+   "n": 130,
+   "defer_pct": 3.1,
+   "blended_ms": 19.1,
+   "tau": 0.7
+  },
+  {
+   "accuracy_pct": 81.5,
+   "correct": 106,
+   "n": 130,
+   "defer_pct": 4.6,
+   "blended_ms": 26.4,
+   "tau": 0.8
+  },
+  {
+   "accuracy_pct": 81.5,
+   "correct": 106,
+   "n": 130,
+   "defer_pct": 5.4,
+   "blended_ms": 30.0,
+   "tau": 0.9
+  },
+  {
+   "accuracy_pct": 80.8,
+   "correct": 105,
+   "n": 130,
+   "defer_pct": 23.8,
+   "blended_ms": 117.6,
+   "tau": 1.01
+  }
+ ],
+ "rule_b_best": {
+  "accuracy_pct": 81.5,
+  "correct": 106,
+  "n": 130,
+  "defer_pct": 4.6,
+  "blended_ms": 26.4,
+  "tau": 0.8
+ },
+ "rule_c_oracle": {
+  "accuracy_pct": 89.2,
+  "correct": 116,
+  "n": 130,
+  "defer_pct": 19.2,
+  "blended_ms": 95.7
+ },
+ "best_shippable": {
+  "accuracy_pct": 81.5,
+  "correct": 106,
+  "n": 130,
+  "defer_pct": 4.6,
+  "blended_ms": 26.4,
+  "tau": 0.8
+ },
+ "significance": {
+  "gained": 2,
+  "lost": 1,
+  "mcnemar_p": 1.0
+ },
+ "laya_strong_intents": [
+  "accessibility_help",
+  "checkin_counter",
+  "language_switch",
+  "trolley_luggage"
+ ],
+ "note": "One-class-per-intent membership is derived from the same 130 items it is then evaluated on, so rule A/B gains are optimistic in-sample estimates. Treat the oracle as the ceiling and validate any chosen rule on newly authored items before shipping."
+}

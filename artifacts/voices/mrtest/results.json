@@ -1,0 +1,122 @@
+[
+ {
+  "case": "food",
+  "asked": "मला जेवणाची जागा सांगा",
+  "hint": "auto",
+  "heard": "मला जेमनाची जागा सांगा।",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "हे माझं काम नाही. मी असा स्टाफ सदस्य बोलावतो जो मदत करू शकेल.",
+  "total_ms": 498
+ },
+ {
+  "case": "food",
+  "asked": "मला जेवणाची जागा सांगा",
+  "hint": "mr",
+  "heard": "मला जेमनाची जागा सांगा।",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "हे माझं काम नाही. मी असा स्टाफ सदस्य बोलावतो जो मदत करू शकेल.",
+  "total_ms": 526
+ },
+ {
+  "case": "food2",
+  "asked": "जेवायला कुठे जाऊ शकतो",
+  "hint": "auto",
+  "heard": "जेवाएला कुठे जाओ शक्तो?",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "मा deviation करू शकत नाही, मी मदतीसाठी एका कर्मचाऱ्याला बोलावतो. कृपया थोडा वेळ तिथेच थांबा.",
+  "total_ms": 1507
+ },
+ {
+  "case": "food2",
+  "asked": "जेवायला कुठे जाऊ शकतो",
+  "hint": "mr",
+  "heard": "जेवाईला कुठे जाओ शक्तो?",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "मी इथे टर्मिनल सोड cui शकत नाही, पण मी मदतीसाठी एक कर्मचारी बोलावतो. कृपया थोडी प्रतीक्षा करा.",
+  "total_ms": 1429
+ },
+ {
+  "case": "water",
+  "asked": "मला पाणी हवं आहे",
+  "hint": "auto",
+  "heard": "मला पाणी हुआ माहे.",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "फूड कोर्ट पुढे आहे. मी तुम्हाला स्वतः घेऊन जातो.",
+  "total_ms": 1643
+ },
+ {
+  "case": "water",
+  "asked": "मला पाणी हवं आहे",
+  "hint": "mr",
+  "heard": "मला पाणी हुआ माहे।",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "फूड कोर्ट पुढे आहे. मी तुम्हाला स्वतः घेऊन जातो.",
+  "total_ms": 1653
+ },
+ {
+  "case": "wheelchair",
+  "asked": "मला व्हीलचेअर हवी आहे",
+  "hint": "auto",
+  "heard": "मला विल्चेर हवी आहे.",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "मी तुमच्यासाठी व्हीलचेअर मदत मागवतोय. माझ्यासोबत थांबा, ते इथेच येतील.",
+  "total_ms": 959
+ },
+ {
+  "case": "wheelchair",
+  "asked": "मला व्हीलचेअर हवी आहे",
+  "hint": "mr",
+  "heard": "मला विल्चेर हवी आहे।",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "मला नक्की समजले नाही, कृपया आपण विल्चेरबद्दल थोडे स्पष्ट सांगू शकाल का?",
+  "total_ms": 1930
+ },
+ {
+  "case": "toilet",
+  "asked": "टॉयलेट कुठे आहे",
+  "hint": "auto",
+  "heard": "Toilet कुछे आहे?",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "स्वच्छतागृह माझ्या डावीकडे आहे. माझ्यामागे राहा, मी तुम्हाला घेऊन जातो.",
+  "total_ms": 475
+ },
+ {
+  "case": "toilet",
+  "asked": "टॉयलेट कुठे आहे",
+  "hint": "mr",
+  "heard": "कॉलेट कुठे आहे?",
+  "detected": "mr",
+  "decision": null,
+  "intent": null,
+  "guard": null,
+  "says": "स्वच्छतागृह माझ्या डावीकडे आहे. माझ्यामागे राहा, मी तुम्हाला घेऊन जातो.",
+  "total_ms": 1017
+ }
+]

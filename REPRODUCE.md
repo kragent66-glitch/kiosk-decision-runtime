@@ -93,8 +93,9 @@ python src/dev/test_marathi.py           # Marathi end to end through the real e
 python src/demo/smoke_voice.py            # one synthesised turn, reports per-stage latency
 ```
 
-The Marathi capture-path defect documented in README §8 reproduces through the browser path only; the
-same WAV posted directly to `/api/voice` is transcribed correctly.
+Marathi works on real speech; the only reproducible failure is on **synthetic** `edge-tts` audio,
+where Whisper returns Urdu script for the same sentence. `src/dev/test_marathi.py` walks both paths.
+Marathi parity itself is unmeasured — `parity_eval.py` has no `mr` pairs.
 
 ## Serving  [weights for a real kiosk; [no weights] for /api/meta]
 

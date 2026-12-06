@@ -134,10 +134,12 @@ than never.
 which deadlocked the robot in place — the only thing that can change anything is the simulation.
 Caught by measuring rather than by looking, and fixed by gating the draw instead.
 
-The Marathi beat in the film is **typed, not spoken**, and the card says so. Through one browser
-capture path the sentence `मला पाणी हवं आहे` comes back Hindi-leaning
-(`मला पाणी होना है`), so the reply is Hindi; the same WAV posted directly to the endpoint is heard
-correctly. A voice take would have misrepresented what the machine heard, so it was not shipped.
+The Marathi beat in the film is **typed**. Two corrections belong here. First, spoken Marathi works:
+the owner has verified detection on their own voice, and `lang=mr` returns a Marathi decision, reply
+and audio. Second, the one failure we could reproduce was on **synthetic** `edge-tts` audio, where
+Whisper returned Urdu script — a test-rig artefact that an earlier revision of this file wrongly
+described as a product defect affecting the browser capture path. The genuine gap is that
+`parity_eval.py` has no Marathi pairs, so parity is unmeasured.
 
 ## 9b. Writing the documentation produced three more findings
 

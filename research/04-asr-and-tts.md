@@ -56,36 +56,47 @@ film.
 Marathi is the expensive one at 445 ms — the `mr_IN-google-medium` voice is simply heavier. It still
 beats edge-tts's Marathi by 3.5×.
 
-## 5. The capture defect, with the transcripts
+## 5. Marathi: what works, and the one thing that does not
 
-The pipeline handles Marathi correctly. The **browser capture path** does not, reliably:
+**Marathi works.** Spoken into the live demo by a human, detection returns `mr` and the reply comes
+back in Marathi; typed Marathi is detected correctly as well; and with `lang=mr` the full path returns a
+Marathi decision, reply text and `mr_IN-google-medium` audio.
 
-| attempt | what the system heard (Marathi input: `मला पाणी हवं आहे`) |
-|---|---|
-| 1 | `Malab.` |
-| 2 | `मला पाना.` |
-| 3 | `Mala Paan` |
-| 4 | `मला पाणी पर पड़ें.` |
-| 5+ | `मला पाणी होना है.` — Hindi-leaning spelling, so the detector answers in Hindi |
+The only Marathi failure we can reproduce is with **synthetic** audio, and it is worth stating precisely
+because an earlier revision of this note over-generalised it into a product defect:
 
-The same WAV posted directly to `/api/voice` is heard correctly. That isolates the defect to capture,
-not to the model, the language detector, or the reply tables.
+| case | input | transcript | detector | decision | reply |
+|---|---|---|---|---|---|
+| typed, `lang=auto` | `मला पाणी हवं आहे` | — | mr | ACT food court | Marathi ✓ |
+| audio, `lang=mr` | edge-tts Marathi | (not needed) | mr | ACT food court | Marathi ✓ |
+| audio, `lang=auto` | edge-tts Marathi | `ملا پانی ہونا ہے۔` (Urdu script) | Urdu → `hi` | ACT food court | Hindi ✗ |
+| audio, `lang=auto` | **human speaking** | Devanagari | **mr** | ACT food court | **Marathi ✓** |
 
-What improved it (but did not fix it): 48 kHz capture; a capture window longer than the utterance
-(a window equal to the utterance length truncated takes mid-word); lead-in silence; and a silent tail
-long enough that Chromium's fake-capture file cannot loop **inside** the window.
+Reproduce the third row:
 
-Two of the failures were timing bugs wearing a model's clothes:
+```bash
+edge-tts --voice mr-IN-ManoharNeural --text "मला पाणी हवं आहे" --write-media /tmp/mr.mp3
+curl -s -X POST "localhost:8099/api/voice?lang=auto" --data-binary @/tmp/mr.mp3 -o /tmp/a.json   # asr_language: Urdu
+curl -s -X POST "localhost:8099/api/voice?lang=mr"    --data-binary @/tmp/mr.mp3 -o /tmp/b.json   # Marathi reply
+```
 
-* Capture stopping inside the utterance produced HTTP **422 "recording too short or too quiet"** from the
-  server, which reads like a model rejection and is actually a recorder bug.
-* A stop click that missed left the recorder running with no upload in flight — indistinguishable from
-  a hung server. The recorder now verifies that a request actually left the page before waiting.
+### Why this is a test-rig problem, not a product one
 
-## 6. Consequence for the artefact, and the honest option
+Whisper was fed a **synthetic** voice. Speech Marathi and Urdu share enough phonetics that the wrong
+script can win on a TTS sample, and the detector then has no way to know the input was Marathi. On real
+human speech — the distribution the product actually sees — detection works.
 
-The film's Marathi beat is **typed, not spoken**, captioned as such. The alternative — a clean Marathi
-line dubbed over what the machine really heard — would have looked better and been false.
+That leaves one genuine, narrower gap: `parity_eval.py` contains `en` / `hinglish` / `hi` only, so
+**Marathi parity is unmeasured** rather than failing. Adding `mr` pairs and running them is the next
+measurement to take, not a bug to fix.
 
-The fix we would build next is not a model change: stream the audio to the server in chunks and let the
-server decide when the utterance ended, instead of trusting a browser timer and a fake device.
+The take-level capture failures recorded during filming were real but separate: a capture window equal
+to the utterance truncated takes mid-word, and a stop click that missed left no upload in flight. Both
+were recorder bugs, since fixed.
+
+## 6. Consequence for the artefact
+
+The film's Marathi beat is **typed**, captioned as such. Given that spoken Marathi works, a **spoken**
+beat with the selector on `mr` was achievable; the typed take was chosen because synthetic takes were
+being garbled by the recorder at the time. That is a defensible choice made on bad evidence, and saying
+so is more useful than defending it.

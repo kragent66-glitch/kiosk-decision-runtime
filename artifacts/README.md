@@ -22,6 +22,7 @@ If you are looking for the assets that produced `demo.mp4`, use `cards2/`.
 ## Audio
 
 The recordings under the session directories are the takes the film used, including the Marathi beat,
-which is **typed rather than spoken** — through the browser capture path the sentence `मला पाणी हवं आहे`
-comes back Hindi-leaning, so a spoken take would have misrepresented what the machine heard. README
-§8 documents the defect; `video/raw2/sessions.json` is the recording provenance.
+which is **typed rather than spoken**. Spoken Marathi does work on real speech (verified by the
+owner against the live demo); the takes that failed here were synthetic TTS audio, which Whisper reads
+into Urdu script. See `../research/04-asr-and-tts.md` §5.
+

@@ -183,7 +183,8 @@ Browser `MediaRecorder` (webm/opus, 48 kHz) → `/api/voice` → ffmpeg normalis
 `whisper-large-v3`** (185–250 ms) → the tiered runtime → Piper TTS (**111–124 ms** warm), spoken
 back as base64 WAV. Action turns land at **~250–580 ms**; conversational turns wait on a model and
 land at 1.1–2.8 s. Per-stage timings for a real turn are reported by the live service's `/api/decide`
-trace (a routine "where is the washroom" turn returns `total_ms` ≈ 241 ms), and the head's per-row
+trace (a routine "where is the washroom" turn returns `total_ms` in the 170–240 ms range across runs
+on this box), and the head's per-row
 cost is 120.8 ms in `report/laya-safety5_rows.json`. The refusal path, where the tier-0 rule returns
 in 0 ms and no model is loaded, is visible in the same trace shape.
 
@@ -212,12 +213,14 @@ Read this before quoting any number above.
   learning for motion.
 * **Not a claim about robotics experience.** This is a decision-runtime project measured on a CPU
   box.
-* **The Marathi voice path is a known limitation.** The pipeline handles Marathi end to end
-  (detection, reply tables, a Piper voice at 445 ms), but through one browser-capture path the
-  sentence `मला पाणी हवं आहे` is transcribed with Hindi-leaning spelling, so the reply comes back in
-  Hindi. The same WAV posted directly to the endpoint is heard correctly. The defect is in capture,
-  not in the pipeline, and it is documented rather than papered over.
-
+* **Marathi works, spoken and typed.** Verified by the owner talking to the live demo: detection
+  returns `mr` and the reply comes back in Marathi, and typed Marathi is detected correctly too. The
+  only Marathi failure we can reproduce is with **synthetic** audio: an `edge-tts` sample of
+  `मला पाणी हवं आहे` was transcribed by Whisper into Urdu script (`ملا پانی ہونا ہے۔`,
+  `asr_language: "Urdu"`) and answered in Hindi. That is an artefact of testing with a synthetic voice
+  — not evidence about human speech — and it is recorded here as a limitation of the test rig rather
+  than of the product. The real gap is narrower: `parity_eval.py` has no Marathi pairs, so Marathi
+  parity is **unmeasured**, not failing. `research/04-asr-and-tts.md` §5.
 ---
 
 ## 9. Repository map

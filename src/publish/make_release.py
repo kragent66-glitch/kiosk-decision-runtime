@@ -35,7 +35,7 @@ SKIP_NAMES = {".env", "COVER-NOTE.md"}
 SKIP_DIR_PARTS = {"__pycache__", ".venv", "node_modules", ".git"}
 # video: keep the films, the card assets, the audio the system heard, the marks - not the footage
 VIDEO_DIRS = ["cards", "cards2", "voices"]
-VIDEO_FILES = ["demo.mp4", "demo_1080.mp4", "muks_demo.mp4"]
+VIDEO_FILES = ["demo.mp4", "demo_1080.mp4", "muks_demo.mp4", "README.md"]
 # suffix-less / dot files that still belong in the repo
 EXTRA_FILES = {"LICENSE", ".gitignore", "NOTICE.md", "Dockerfile", "Makefile"}
 
@@ -128,7 +128,6 @@ def main() -> int:
             "checkpoint": f"models/{m.name}",
             "files": len(files),
             "size_mb": round(sum(f.stat().st_size for f in files) / 1e6, 1),
-            "config_sha256_16": sha(m / "config.json") if (m / "config.json").exists() else None,
             "rl_agent_config_sha256_16": sha(m / "rl_agent_config.json")
             if (m / "rl_agent_config.json").exists() else None,
         })
@@ -138,12 +137,16 @@ def main() -> int:
           "Weights are **not** in this repository (13 GB). Each checkpoint's training configuration",
           "**is**: `models/configs/<name>/` holds the `rl_agent_config.json` the run recorded,",
           "including the full `training.laya_train` block, plus its question definition and in-sample",
-          "train report. `src/train_safety.py` replays that configuration through `laya-train`.", "",
-          "| checkpoint | files | size (MB) | config sha256 (16) | training config sha256 (16) |",
-          "|---|---|---|---|---|"]
+          "train report. `src/models/train_safety.py` replays that configuration through `laya-train`.",
+          "",
+          "The hash column is the sha256 (first 16 hex) of `rl_agent_config.json`. A checkpoint",
+          "without one (`setfit-intent`) was not trained through the `laya-train` CLI; its training",
+          "code is `src/models/setfit_intent.py`.", "",
+          "| checkpoint | files | size (MB) | training config sha256 (16) |",
+          "|---|---|---|---|"]
     for r in rows:
         md.append(f"| `{r['checkpoint']}` | {r['files']} | {r['size_mb']} | "
-                  f"`{r['config_sha256_16']}` | `{r['rl_agent_config_sha256_16']}` |")
+                  f"`{r['rl_agent_config_sha256_16'] or '—'}` |")
     (OUT / "models" / "MANIFEST.md").write_text("\n".join(md) + "\n")
     print(f"\ncheckpoint configs: {len(rows)}")
     print(f"total files mirrored: {total}")

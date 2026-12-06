@@ -14,14 +14,14 @@
    "robot_api": false
   },
   "idle": {
-   "draws": 0,
-   "draws_per_s": 0,
-   "mean_render_ms": 0
+   "draws": 59,
+   "draws_per_s": 14.8,
+   "mean_render_ms": 0.66
   },
   "moving": {
-   "draws": 0,
-   "draws_per_s": 0,
-   "mean_render_ms": 0
+   "draws": 57,
+   "draws_per_s": 14.3,
+   "mean_render_ms": 0.53
   }
  },
  {
@@ -44,9 +44,9 @@
    "mean_render_ms": 0
   },
   "moving": {
-   "draws": 0,
-   "draws_per_s": 0,
-   "mean_render_ms": 0
+   "draws": 85,
+   "draws_per_s": 21.3,
+   "mean_render_ms": 0.52
   }
  }
 ]

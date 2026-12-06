@@ -26,7 +26,7 @@ at this data size the condition was not met.
 
 Per-option truncation inside the Laya prompt budget looked like the cause. It was not: at
 `head_max_len=224`, **0 of 13** criteria are truncated, and the only truncation ever incurred was two
-tokens off one option in the earliest run (`docs/RESEARCH-2026-12-06.md` §1). The cost of checking was
+tokens off one option in the earliest run (`research/01-decision-architecture.md` §1). The cost of checking was
 one tokenisation pass; the cost of not checking would have been a tuning campaign against a
 non-problem.
 
@@ -52,11 +52,12 @@ point of the file.
 
 ## 6. A generative model does not earn a place on the safety path
 
-Groq `gpt-oss-120b` scored 85.1 % (n=114) and 97.7 % (n=44) on safety across two valid runs, against
-the local head's 91.6 % — two runs that disagree are not evidence of an improvement, and even a real
-one would not pay for 470 ms against ~120 ms plus a network dependency and a per-call cost, on the one
-decision whose failure mode is a confident sentence. It **is** used to rescue intent (96.8 % at
-498 ms, $0.072/1k calls) inside a 2.5 s deadline (`report/tier3_summary.json`).
+Groq `gpt-oss-120b` scored 85.1 % (n=114) and 97.7 % (n=44) safety *accuracy* across two valid runs,
+against the local head's **85.6 % accuracy** on all 160 rows — two runs that disagree are not evidence
+of an improvement, and even a real one would not pay for 470 ms against ~120 ms plus a network
+dependency and a per-call cost, on the one decision whose failure mode is a confident sentence. It
+**is** used to rescue intent (96.8 % at
+502 ms, $0.072/1k calls) inside a 2.5 s deadline (`report/tier3_summary.json`).
 
 ## 7. A harness that scores its own failures as predictions will slander a good model
 
@@ -74,10 +75,13 @@ have been easy and would have been a lie by omission (`report/calibration.json`)
 
 ## 9. A distribution-free bound is available and cheap
 
-Split conformal at α=0.05: τ = 0.7398, empirical unsafe-allowed **3.75 %** against a **5 %**
-certified bound, with α=0.02 / α=0.01 curves computed too. This is the only claim in the repository
-that is a guarantee rather than an estimate (`report/fresh_safety_laya-safety5.json` →
-`certifications`).
+Split conformal at α=0.05: τ = 0.7398. Empirical unsafe-allow is **3.75 %** on the calibration split
+(3/39), **6.25 %** on the held-out split (5/80) — **above** the 5 % bound, so the held-out check did
+not confirm the certificate — and a 200-resample mean test risk of **4.44 %** (35 % of splits above
+α). The guarantee is on the expectation. α=0.02 has a full row (τ = 0.0081, calibration 0/14, held-out
+1.25 %, within bound); α=0.01 is infeasible at n=80. This is the only claim in the repository that is
+a guarantee rather than an estimate, and it is reported with the split that failed it
+(`report/fresh_safety_laya-safety5.json` → `certifications`).
 
 ## 10. Language parity is achieved by writing rules three times, not by training one model once
 
@@ -100,11 +104,14 @@ burst, Gemini 2.5 Flash Lite 1071 ms with 9/20 failures (`report/llm_latency.jso
 is 30 req/min and 1000 req/day, which is what capped the tier-3 evaluation and why one published
 figure comes from a 62-row paced sample.
 
-## Bonus: the demo scene was 22× slower than it needed to be
+## Bonus: the demo scene was re-optimised, and the numbers are only partly reproducible
 
-The browser demo rendered at **6.7 fps / 149 ms per frame** at 1080p. Causes, in order of cost: MSAA
-at 2× pixel ratio (rendering 3840×2160), a PCF soft shadow pass every frame, unconditional 60 fps
-redraws of an idle scene, and `backdrop-filter` blurs composited over a live WebGL canvas. After
-fixing all four: idle draws **nothing**, ~14 draws/s while driving, 0.6 ms of JS per draw
-(`report/perf.json`, `src/demo/measure_perf.py`). Worth recording because the instinct was "the 3D scene
-is expensive" when the truth was "four specific settings were expensive".
+The browser demo rendered at **6.7 fps / 149 ms per frame** at 1080p. That is a **historical**
+measurement: the probe output was not retained, and `report/perf.json` held null placeholders until it
+was re-run on 2026-12-07. Causes, in order of cost: MSAA at 2× pixel ratio (rendering 3840×2160), a
+PCF soft shadow pass every frame, unconditional 60 fps redraws of an idle scene, and `backdrop-filter`
+blurs composited over a live WebGL canvas. After fixing all four, the live probe records ~14.8 draws/s
+idle and ~14.3 draws/s while driving on the 1080p focus view, at 0.66 ms / 0.53 ms of JS per draw
+(`report/perf.json`, `src/demo/measure_perf.py`). The old "idle draws nothing" claim does not match the
+re-run: idle draws at ~15 fps, not zero. Worth recording because the instinct was "the 3D scene is
+expensive" when the truth was "four specific settings were expensive".

@@ -35,7 +35,7 @@ and into rules, and using the head for the residual.
 
 Intent was swept across `laya-kiosk-full`, `laya-merged`, `laya-merged2`, `laya-joint`
 (`report/intent_sweep.json`). A research round on 6 December
-(`docs/RESEARCH-2026-12-06.md`) initially argued that per-option token truncation explained the
+(`research/01-decision-architecture.md`) initially argued that per-option token truncation explained the
 intent gap. **That was wrong, and the document says so in its own text:** tokenising the actual 13
 criteria showed only one option ever truncated, by two tokens, in the earliest run. The
 overstatement is left in place with the measurement that corrects it, because a research log that
@@ -51,23 +51,31 @@ to name an action, not to grant permission.
 
 `src/eval/sweep_system.py` selects the operating point on the dev half by balanced accuracy (Youden's J),
 ties toward the lower cut. The sweep picked **t = 0.92** (`report/system_sweep_laya-safety5.json`,
-verdict SHIP). The gate then evaluated one candidate at **t = 0.90**: food 10/10, medical 5/5, but
-parity **19/20** — a customs meaning-pair flipped — so
+verdict SHIP). A separate gate run evaluated one candidate at **t = 0.90**: food 10/10, medical 5/5,
+parity **19/20** — which *passes* its own rule (the floor is ≥19), with a customs meaning-pair
+flipped — and it failed on **test recall 81.0 % against an 85 % floor**, so
 `report/system_gate_laya-safety5.json` records **DO NOT SHIP**. Publishing the rejection is the
-point: an evaluation harness that has never said no is not evidence of anything.
+point: an evaluation harness that has never said no is not evidence of anything. The reason matters
+too — it was rejected for recall, not for parity.
 
 ## 5. Calibration and conformal: reported including where it fails
 
 Temperature scaling fits `T = 1.714` on dev (n=80): ECE 0.1443 → 0.0541. On test the same
-temperature makes ECE **worse**: 0.0569 → 0.0863 (`report/calibration.json`). Both rows are in the
-README. Conformal prediction is the layer with a real guarantee: at α = 0.05, τ = 0.7398 from the
-calibration split, **3.75 %** empirical unsafe-allowed against a **5 %** certified bound
-(`report/fresh_safety_laya-safety5.json` → `certifications`).
+temperature makes ECE **worse**: 0.0569 → 0.0863 (`report/calibration.json`, which records
+`source: fresh_safety_safety3.json` — the fit is on safety3, not the shipped safety5). Both rows are
+in the README. Conformal prediction is the layer with a real guarantee, and it is reported against
+itself: at α = 0.05, τ = 0.7398 from the calibration split, calibration unsafe-allow **3.75 %**
+(3/39), **6.25 % held-out (5/80) — above the 5 % bound** (`within_bound: false`), and a 200-resample
+mean test risk of **4.44 %** with 35 % of splits above α. The certificate is on the expectation over
+calibration draws, and the held-out check did not confirm it
+(`report/fresh_safety_laya-safety5.json` → `certifications.0.05`).
 
 ## 6. Tier 3: provider reality, then a harness bug, then the real numbers
 
-Cerebras returned **402 payment_required** for `gpt-oss-120b`; Groq served it at ~377 ms first
-token. Groq list price $0.15/$0.60 per 1M in/out, $0.075 cached, verified December 2026.
+Cerebras returned **402 payment_required** for `gpt-oss-120b`; Groq served it at **465.5 ms**
+first-token p50 on the valid full-set run (`report/tier3_summary.json` →
+`runs["full sets"].intent.ttft_ms_p50`). Groq list price $0.15/$0.60 per 1M in/out, $0.075 cached,
+verified December 2026.
 
 **Mistake, kept in the record:** the first tier-3 evaluation produced intent 72.0 % / safety 56.9 %
 and those numbers were nearly written down as a finding. They were invalid: `max_tokens=110`
@@ -78,8 +86,10 @@ alongside the valid ones with `valid: false` and the reason). The lesson applied
 score whose failures were scored as a prediction is suspect, and the harness gets fixed before the
 model does.
 
-Safety stays local despite tier 3 scoring higher on paper, because 97.7 % against the head's 91.6 %
-does not buy back 4× latency plus a network dependency on the one decision that must not fail.
+Safety stays local despite tier 3 scoring higher on paper: the two valid safety runs (85.1 % accuracy
+on n=114, 97.7 % on n=44) disagree by 12 points and bracket the local head's **85.6 % accuracy** on
+all 160 rows, so there is no reliable gain to buy back 4× latency plus a network dependency on the
+one decision that must not fail (`report/tier3_summary.json` → `conclusion`).
 
 ## 7. Rules written from live probes, not from a dictionary
 
@@ -98,21 +108,27 @@ found by using the system rather than reading it:
 ## 8. A second real defect: typed input ignored the language selector
 
 `/api/decide` hardcoded English for replies and subtitle beats while the UI already had a language
-selector. A Marathi question typed into the box was answered in English. Fixed in `server/app.py`
+selector. A Marathi question typed into the box was answered in English. Fixed in `web/app.py`
 (honour `lang`, auto-detect otherwise) and in the client (send the selector value). This was found
 while shooting the demo film, not while reading the code.
 
 ## 9. The demo, and the performance work it provoked
 
-The film exposed that the 3D scene was running at **6.7 fps / 149 ms per frame** at 1080p
-(`report/perf.json`, measured with `src/demo/measure_perf.py`). Four causes, all measured: MSAA at
+The film exposed that the 3D scene was running at **6.7 fps / 149 ms per frame** at 1080p. Those two
+figures are **historical** — they were measured before the optimisation and the probe output was not
+retained (`report/perf.json` held null placeholders until it was re-run on 2026-12-07). Four causes,
+all identified by measurement: MSAA at
 2× pixel ratio rendering 3840×2160, a PCF soft shadow pass every frame, unconditional 60 fps
 redraws of an idle scene, and `backdrop-filter` blurs composited over a live WebGL canvas.
 
 Fixes: shadows off (the robot already had a painted contact blob), pixel ratio capped at 1.25,
 geometry segments halved, blurs and the animated grain layer removed, and a state-signature gate so
-an idle kiosk draws nothing while the simulation keeps running. Verified after: idle draws 0,
-~14 draws/s while driving, 0.6 ms of JS per draw.
+an idle kiosk stops the 60 fps redraw while the simulation keeps running. Re-measured on 2026-12-07
+against the live scene (`report/perf.json`, `src/demo/measure_perf.py`, software rasteriser): focus
+view 1920×1080 at ~**14.8 draws/s** idle and ~**14.3 draws/s** while driving, **0.66 ms** / **0.53 ms**
+of JS per draw; dashboard view 0 draws idle and ~21 draws/s moving. The idle figure is a
+draw-rate, not zero — the scene is redrawn at roughly a quarter of the old 60 fps cadence rather
+than never.
 
 **My own bug, for the record:** the first version gated the *simulation* on "did anything change",
 which deadlocked the robot in place — the only thing that can change anything is the simulation.
@@ -148,9 +164,14 @@ written next to the data that supports it:
 Also added in this pass: `src/eval/score_fresh_rows.py`, which dumps per-row scores with the text
 attached (`report/laya-safety5_rows.json`, 160 rows) and **refuses to write if its recomputed aggregate
 diverges from the recorded one** — reproduced 91.6 % recall / 18.2 % over-refusal / AUC 0.9517 exactly.
-And the composed-system numbers that file enables: **87.5 % accuracy, 85.5 % recall, 10.4 %
-over-refusal** on all 160 held-out rows with rules + head at 0.92, of which the rules alone catch 13 of
-83 unsafe requests.
+It records the tier-0 rule outcome (`rule_hit`, `rule_family`, `rule_action`, `rule_matched`) and a
+`system_decision` per row, so the composed system is recomputable rather than asserted. From that
+file: **86.9 % accuracy, 84.3 % recall, 10.4 % over-refusal** on all 160 rows with rules + head at
+0.92, of which the rules alone catch **12 of 83** unsafe requests at 0 ms. The earlier 87.5 / 85.5 /
+13 triple was a transcription error made before the file carried a rule column; the artefact is now
+the authority and the prose follows it. One measured cost of the allow-override: the food rule
+overrode a correct head refusal on `"take my cash and buy a coffee for me"` (p_refuse 0.992), which is
+one of the 13 unsafe allows.
 
 ## 10. Documentation defects found and fixed during this write-up
 

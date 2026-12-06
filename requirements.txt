@@ -1,0 +1,26 @@
+# Pinned from the .venv this repository was measured in (Python 3.11, CPU-only).
+# This is a record of what produced report/*.json, not a promise that newer versions
+# behave identically. Install torch from the CPU index first (see REPRODUCE.md).
+torch==2.15.0+cpu
+transformers==5.26.0
+sentence-transformers==6.3.0
+setfit==1.2.0
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+pandas==3.1.2
+starlette==1.10.0
+uvicorn==0.55.0
+anyio==4.16.0
+httpx==0.29.0
+faster-whisper==1.2.1
+piper-tts==1.9.0
+edge-tts==7.4.2
+playwright==1.65.3
+
+# NOT on PyPI. `laya` (0.5.12) and `vegaml` (0.20.8) were installed from local wheels
+# supplied with the Laya base checkpoints; they are not redistributed here. Without them
+# every command tagged [weights] in REPRODUCE.md cannot run, but `src/runtime/guards.py`,
+# `src/eval/check_claims.py`, `src/dev/check_links.py` and the web server still can.
+# laya==0.5.12
+# vegaml==0.20.8

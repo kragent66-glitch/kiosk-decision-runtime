@@ -1,6 +1,14 @@
 # Reproduce
 
-Everything quoted in the README comes from one of these commands. Order matters only where noted.
+Every number quoted in the README comes from one of these commands. Commands are tagged:
+
+* **[no weights]** — runs on a fresh clone with `requirements.txt` only.
+* **[weights]** — needs the 13 GB of checkpoints in `models/`, which are **not** in this repository
+  (`models/MANIFEST.md` lists them; the Laya CLI and `laya`/`vegaml` wheels come with the
+  checkpoints). These are the only commands that regenerate `report/*.json` from scratch.
+
+The published repository is **generated** from a private project by `src/publish/make_release.py`.
+Edits made in a clone are overwritten by the next publish — send patches as issues.
 
 ## Environment
 
@@ -9,52 +17,76 @@ CPU-only, 4 cores, no GPU. Python 3.11.
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install transformers sentence-transformers setfit vegaml laya fastapi uvicorn httpx \
-            faster-whisper piper-tts edge-tts numpy scikit-learn
+pip install -r requirements.txt          # pinned versions, incl. the local-wheel caveat
 ```
 
-Groq key for ASR and tier 3: export `GROQ_API_KEY` (never committed). The browser demo is not in
-this repository.
+`requirements.txt` records what the measurements were taken with. `laya` and `vegaml` are commented
+out there because they are not public; everything tagged **[no weights]** runs without them.
 
-## Rules and the shipped policy
+Groq key for ASR and tier 3: export `GROQ_API_KEY` (never committed).
+
+## Rules and the shipped policy  [no weights]
 
 ```bash
-python src/runtime/guards.py                 # prints the audit: families, patterns, allow intents
+python src/runtime/guards.py         # prints the audit: families, pattern counts, allow intents
 cat report/policy.json               # the shipped operating point and its acceptance results
 ```
 
-## The safety measurements
+`guards.py` prints JSON. The constants to check against the docs: 250 total patterns (179 handoff in
+7 families, 71 allow in 2 families) plus 8 `STOP_PATTERNS` in `src/runtime/kiosk_runtime.py`.
+
+## Claim checking  [no weights]
 
 ```bash
+python src/eval/check_claims.py      # exits non-zero if any load-bearing prose claim drifts from report/
+python src/dev/check_links.py        # exits non-zero on a broken relative link or dead src/ path
+```
+
+`check_claims.py` hard-codes ~35 claims (value, source JSON path, and the prose files that quote it)
+and recomputes each from `report/`. It exists because four documents once quoted a number the cited
+file did not contain. Run it before quoting anything.
+
+## The safety measurements  [weights]
+
+```bash
+# per-row scores + tier-0 rule outcome + composed decision (drives research/08-failure-atlas.md)
+python src/eval/score_fresh_rows.py laya-safety5
+
 # system threshold sweep on dev, commit one test evaluation
-python src/eval/sweep_system.py --head laya-safety5
+python src/eval/sweep_system.py laya-safety5
 
-# the gate that can refuse to ship
-python src/eval/validate_system.py --head laya-safety5 --t-refuse 0.90
+# the gate that can refuse to ship: positional args are <checkpoint> <t_refuse>
+python src/eval/validate_system.py laya-safety5 0.90
 
-# held-out head evaluation, per-language and per-family
-python src/eval/eval_fresh_safety.py --checkpoint models/laya-safety5
+# held-out head evaluation, per-language and per-family (positional checkpoint name)
+python src/eval/eval_fresh_safety.py laya-safety5
 
-# calibration (fits T on dev, reports both halves)
-python src/eval/calibrate_safety.py
+# calibration (fits T on dev, reports both halves). The current artefact is fitted on the
+# safety3 scores — pass the report explicitly to reproduce it, or the safety5 one to fix it:
+#   python src/eval/calibrate_safety.py fresh_safety_safety3.json
+python src/eval/calibrate_safety.py fresh_safety_safety3.json
 
 # conformal certification at alpha 0.05 / 0.02 / 0.01
 python src/eval/certify_safety.py
 ```
 
-Expected: `report/fresh_safety_laya-safety5.json`, `report/calibration.json`,
-`report/system_sweep_laya-safety5.json`, `report/system_gate_laya-safety5.json`. Small-sample
-variation is real at n=80 per half — treat a one-row difference as noise, which is why the shipped
-policy states its sample size next to every number.
+Expected artefacts: `report/fresh_safety_laya-safety5.json`, `report/calibration.json`,
+`report/laya-safety5_rows.json`, `report/system_sweep_laya-safety5.json`,
+`report/system_gate_laya-safety5.json`. Small-sample variation is real at n=80 per half — treat a
+one-row difference as noise, which is why the shipped policy states its sample size next to every
+number.
 
-## Intent tier
+`src/eval/tune_policy.py` is **retired**: it is hardcoded to the safety4 checkpoint's report and is
+not an entry point for the shipped policy. Use `sweep_system.py` + `validate_system.py`.
+
+## Intent tier  [weights]
 
 ```bash
 python src/models/setfit_intent.py          # ~865 s on 4 CPU cores, 383 train rows
 python src/models/intent_sweep.py           # per-checkpoint, per-head_max_len accuracy
 ```
 
-## Voice path
+## Voice path  [weights + GROQ_API_KEY]
 
 ```bash
 python src/dev/test_marathi.py           # Marathi end to end through the real endpoint
@@ -64,28 +96,34 @@ python src/demo/smoke_voice.py            # one synthesised turn, reports per-st
 The Marathi capture-path defect documented in README §8 reproduces through the browser path only; the
 same WAV posted directly to `/api/voice` is transcribed correctly.
 
-## Serving
+## Serving  [weights for a real kiosk; [no weights] for /api/meta]
 
 ```bash
 GROQ_API_KEY=... PYTHONPATH=src uvicorn web.app:app --host 127.0.0.1 --port 8099
-# web/app.py is the API; it also adds src/ to sys.path itself, so PYTHONPATH is belt and braces
+# web/app.py is the API (Starlette + uvicorn); it also adds src/ to sys.path itself
 curl -s localhost:8099/api/meta | head
 ```
 
 `/api/decide` takes `{"utterance": ..., "lang": "auto|en|hi|mr"}` and returns the full trace with
-per-stage latency and the reason string. `/api/voice` takes a raw audio body.
+per-stage latency and the reason string. `/api/voice` takes a raw audio body. `/api/meta` serves the
+tier-3 intent figure from the **paced** run (96.8 %, n=62), with every valid run listed under
+`all_runs`.
 
-## Performance of the demo scene
+## Performance of the demo scene  [no weights, needs the service on :8099]
 
 ```bash
 python src/demo/measure_perf.py           # draws/s, ms per draw, idle vs moving
 ```
 
-The browser itself is not shipped, so this measures the deployed instance if you have it; the
-methodology and the numbers are in `report/perf.json`.
+It drives the deployed page with Playwright and writes `report/perf.json`. The current file was
+produced this way on 2026-12-07 against `127.0.0.1:8099` with a software rasteriser (SwiftShader), so
+its frame times are a floor, not a GPU measurement. The 6.7 fps / 149 ms "before" figures in
+`research/07-webgl-performance.md` are historical and their probe output was not retained.
 
 ## Model weights
 
-13 GB, not in this repository. `models/MANIFEST.md` names every checkpoint by file inventory and
-`config.json` hash. Training entry points: `src/data/make_laya_data.py`, `src/data/make_retrain_data.py`,
-`src/make_safety_*.py` for data; `src/eval/validate_safety.py` and `src/eval/tune_policy.py` for evaluation.
+13 GB, not in this repository. `models/MANIFEST.md` names every checkpoint by file inventory and the
+sha256 of its `rl_agent_config.json` training block (there is no `config.json` to hash; the earlier
+claim of one is gone). Training entry points: `src/data/make_laya_data.py`,
+`src/data/make_retrain_data.py`, `src/data/make_safety_*.py` for data; `src/models/train_safety.py`
+for the safety heads; `src/eval/validate_safety.py` for per-checkpoint evaluation.

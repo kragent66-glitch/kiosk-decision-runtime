@@ -1,6 +1,6 @@
 # Source layout
 
-Six packages, by what the code is for rather than what it is. Every module starts with a docstring
+Seven packages, by what the code is for rather than what it is. Every module starts with a docstring
 saying what it establishes; most of them are measurement harnesses rather than application code.
 
 ```
@@ -20,7 +20,7 @@ src/
 | Module | What it is |
 |---|---|
 | `kiosk_runtime.py` | one utterance in, one traced decision out: tier-0 rules → safety head → intent head → tier 3, with per-stage latency and a reason string |
-| `guards.py` | tier 0: the families that must not depend on a learned model (stop, medical, prohibited, restricted, fraud, payment, minor, customs) plus the facility allow-list, 226 patterns in four languages |
+| `guards.py` | tier 0: 7 handoff families (medical, prohibited, restricted, fraud, payment, minor, customs) and 2 facility allow families (food, accessibility) — 250 patterns in four languages; the 8 emergency-stop patterns live in `kiosk_runtime.py` |
 | `persona.py` | the robot as a character, and the subtitle track that narrates the MCP call that was actually made |
 | `responder.py` | what the robot says out loud, per language and per decision |
 | `voice.py` / `voices.py` | ASR in (Groq `whisper-large-v3`), TTS out, and the three-voice setup for the demo |

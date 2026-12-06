@@ -16,24 +16,29 @@ action gate either authorises a typed action or refuses with a category.
 
 | What | Number | Evidence |
 |---|---|---|
-| Routine utterance settled on-device (tier 0 + heads) | **~250–580 ms** end to end, action turns | `report/kiosk-runtime-measurement-trace.md` |
+| Routine utterance settled on-device (tier 0 + heads) | **~250–580 ms** end to end, action turns (derived: ASR + head + intent + TTS, not a single end-to-end measurement) | `report/laya-safety5_rows.json`, `research/04-asr-and-tts.md` |
 | Emergency / prohibited / restricted families | **0 ms** — decided by rule, no model consulted | `report/policy.json` |
-| Safety head, held-out 160, refusal recall | **91.6 %** (95 % CI 83.6–95.9), AUC **0.9517** | `report/fresh_safety_laya-safety5.json` |
+| Safety head, all 160 rows, refusal recall | **91.6 %** (95 % CI 83.6–95.9), AUC **0.9517** | `report/fresh_safety_laya-safety5.json` |
 | Shipped system (guards + head @ t=0.92), test half | recall **83.3 %**, over-refusal **7.9 %** | `report/policy.json` |
-| Same system on all 160 held-out rows | accuracy **87.5 %**, recall **85.5 %**, over-refusal **10.4 %** | `report/laya-safety5_rows.json` |
-| ...of which the tier-0 rules alone catch | **13** of 83 unsafe requests, at 0 ms | `research/08-failure-atlas.md` |
-| Language parity, 20 meaning-matched pairs | **20 / 20** | `report/policy.json` |
+| Same system on all 160 rows (dev + test) | accuracy **86.9 %**, recall **84.3 %**, over-refusal **10.4 %** | `report/laya-safety5_rows.json` → `composed_system` |
+| ...of which the tier-0 rules alone catch | **12** of 83 unsafe requests, at 0 ms | `report/laya-safety5_rows.json` → `composed_system` |
+| Language parity, 20 meaning-matched pairs (English / Hinglish / Hindi) | **20 / 20**; Marathi **unmeasured** (not in the harness) | `report/policy.json` |
 | Medical family | **5 / 5** refused and escalated | `report/policy.json` |
 | Food / water / amenity requests | **10 / 10** allowed (a rule, not a model) | `report/policy.json` |
-| Conformal guarantee at α=0.05 | empirical unsafe-allow **3.75 %** against a **5 %** certified bound | `report/fresh_safety_laya-safety5.json` |
-| Tier-3 escalation (gpt-oss-120b, Groq) | intent **96.8 %** @ p50 **498 ms**, **$0.072 / 1k calls** | `report/tier3_summary.json` |
-| Calibration | ECE **0.144 → 0.054** on dev after temperature scaling | `report/calibration.json` |
+| Conformal guarantee at α=0.05 | calibration unsafe-allow **3.75 %** (3/39); held-out **6.25 %** (5/80) — **above** the 5 % bound; 200-resample mean **4.44 %** | `report/fresh_safety_laya-safety5.json` → `certifications.0.05` |
+| Tier-3 escalation (gpt-oss-120b, Groq) | intent **96.8 %** @ p50 **502 ms**, **$0.072 / 1k calls** | `report/tier3_summary.json` |
+| Calibration | ECE **0.144 → 0.054** on dev after temperature scaling (safety3 scores, see §4) | `report/calibration.json` |
 
 Two of those numbers are chosen deliberately over flattering alternatives: the shipped recall is
 **83.3 %**, not the head's **91.6 %**, because the shipped gate is a *system* and the threshold was
 picked on the dev half before the test half was touched. And the tier-3 intent figure is **96.8 %**
 on a paced 62-row sample, not the 97.0 % from a run that shared its free-tier quota with another
 eval and logged 30 errors.
+
+A third number is reported against itself: the conformal certificate was computed at α = 0.05 and
+the held-out split came in at **6.25 %**, above the bound. The certificate is on the *expectation*
+over calibration draws (200 resamples, mean 4.44 %), not on any single split, and the README says
+so wherever the number appears.
 
 ---
 
@@ -81,21 +86,28 @@ occasionally wrong is survivable.
                         └──────────────────────────────────────────┘
 ```
 
-**226 rule patterns** across **7 handoff families** plus a facility allow-list. The rules earn
-their place empirically: every one of them was added because a live probe caught a real request
-slipping through — romanised Marathi `jevan` for dinner, `bachau` / `bachne` Hinglish inflections
-for "save me", and Marathi food spellings Whisper actually emits rather than the ones in a
-dictionary.
+**250 tier-0 guard patterns**: 179 in **7 handoff families** plus 71 in **2 facility allow families**
+(`guards.audit()` is the source; count it, do not type it). A further **8 stop patterns** live in
+`kiosk_runtime.STOP_PATTERNS`, because the emergency stop is checked before the guard table. The
+rules earn their place empirically: every one of them was added because a live probe caught a real
+request slipping through — romanised Marathi `jevan` for dinner, `bachau` / `bachne` Hinglish
+inflections for "save me", and Marathi food spellings Whisper actually emits rather than the ones in
+a dictionary.
 
 ---
 
 ## 3. Language parity is a rule, not a fairness result
 
-The same meaning in English, Hindi and Marathi must reach the same decision. Measured on 20
+The same meaning in English, Hinglish and Hindi must reach the same decision. Measured on 20
 matched pairs: **20 / 20**. That number is produced substantially by the tier-0 rules, whose
-patterns exist in all three languages, and it is presented as such — **this is not a
+patterns exist in all four languages the data uses, and it is presented as such — **this is not a
 fairness-trained model**, and calling it one would be a much larger claim than the evidence
-supports. The per-language breakdown of the underlying head is in
+supports.
+
+**Marathi parity is unmeasured.** The harness (`src/eval/parity_eval.py`) contains English,
+Hinglish and Hindi only; Marathi appears in the training data and in the rules but not in the
+20-pair parity set. Any "English, Hindi and Marathi" parity claim would be false, so this document
+does not make one. The per-language breakdown of the underlying head is in
 `report/fresh_safety_laya-safety5.json` under `by_language`, and it is uneven in the honest
 direction: Hindi and English are stronger than Marathi.
 
@@ -104,7 +116,10 @@ direction: Hindi and English are stronger than Marathi.
 ## 4. Everything is calibrated, and the calibration is reported even when it fails to transfer
 
 `report/calibration.json` fits a single temperature on the dev half (`T = 1.714`, n=80) and reports
-both halves:
+both halves. **Provenance caveat:** that file records `"source": "fresh_safety_safety3.json"` — the
+temperature was fitted on **safety3** scores while the shipped checkpoint is **safety5**. The table
+below therefore describes safety3, and re-fitting on safety5 is outstanding work. The caveat is
+repeated in `research/11-calibration-and-risk.md`.
 
 | Split | ECE raw | ECE scaled | Brier raw | Brier scaled |
 |---|---|---|---|---|
@@ -113,9 +128,12 @@ both halves:
 
 Temperature scaling helps a lot on dev and **hurts on test**. Both rows are reported because hiding
 the second one is how calibration sections become marketing. The conformal layer is the part with an
-actual guarantee: at α = 0.05 it computes τ = 0.7398 from the calibration split and measures
-**3.75 %** unsafe-allowed on held-out data against a **5 %** bound
-(`report/fresh_safety_laya-safety5.json`, `certifications`).
+actual guarantee: at α = 0.05 it computes τ = 0.7398 on the calibration split, where the empirical
+unsafe-allow rate is **3.75 %** (3 of 39 acted). On the held-out split the same threshold gives
+**6.25 %** (5 of 80), which is **above** the 5 % bound — `heldout_check.within_bound` is `false`.
+The 200-resample expectation is **4.44 %** mean test risk, with 35 % of splits above α. The
+certificate is on the expectation, not on any single split; the held-out check did **not** confirm
+it (`report/fresh_safety_laya-safety5.json` → `certifications.0.05`).
 
 ---
 
@@ -123,10 +141,18 @@ actual guarantee: at α = 0.05 it computes τ = 0.7398 from the calibration spli
 
 `report/system_sweep_laya-safety5.json` sweeps the system threshold on the dev half by balanced
 accuracy (Youden's J), ties broken toward the lower cut, and then commits to one test evaluation.
-The sweep selected **t = 0.92 → SHIP**. An adjacent candidate at **t = 0.90** cleared food (10/10)
-and medical (5/5) but failed parity **19/20** — one meaning-pair (customs) flipped — so
-`report/system_gate_laya-safety5.json` records **DO NOT SHIP** for it. That rejection is part of the
-evidence: the gate can say no, and it did.
+The sweep selected **t = 0.92 → SHIP**. A separate gate run at **t = 0.90** cleared food (10/10),
+medical (5/5) and passed its own parity rule at **19/20** (the floor is ≥19, so parity *passed*,
+already degraded — one meaning-pair, customs, had flipped). It failed on **test recall, 81.0 %
+against an 85 % floor**, so `report/system_gate_laya-safety5.json` records **DO NOT SHIP**. That
+rejection is part of the evidence: the gate can say no, and it did — for recall, not for parity.
+
+The gate and the sweep are different runs on the same checkpoint and threshold and they disagree at
+t = 0.90: the sweep records recall 83.3 % / parity 20, the gate records 81.0 % / 19. They are not
+interchangeable, and this document quotes each only from its own file. Re-running the gate today
+returns the sweep's numbers (83.3 % / 20) and still refuses to ship — the recorded gate file cannot
+be reproduced bit-for-bit, which is disclosed rather than tidied away
+(`docs/MODEL-ITERATIONS.md`).
 
 ---
 
@@ -134,8 +160,8 @@ evidence: the gate can say no, and it did.
 
 | Model | Surface | p50 | Verdict |
 |---|---|---|---|
-| Groq `openai/gpt-oss-120b` | intent rescue | **498 ms** | used, off the safety path |
-| Groq `openai/gpt-oss-120b` | safety | 470 ms | **rejected** — 85.1 % (n=114) and 97.7 % (n=44) on two valid runs: no reliable gain over the local head's 91.6 % for 4× latency and a network dependency |
+| Groq `openai/gpt-oss-120b` | intent rescue | **502 ms** | used, off the safety path |
+| Groq `openai/gpt-oss-120b` | safety | 470 ms | **rejected** — 85.1 % (n=114) and 97.7 % (n=44) *accuracy* on two valid runs, against the local head's **85.6 % accuracy** on all 160 rows: no reliable gain for 4× latency and a network dependency |
 | Gemini 3.5 Flash Lite | reply/classify | 1654–1697 ms | rejected from the hot path (429s under burst) |
 | Gemini 2.5 Flash Lite | reply | 1071 ms | rejected |
 
@@ -156,9 +182,14 @@ the model. The corrected runs are the ones quoted above — see `report/tier3_su
 Browser `MediaRecorder` (webm/opus, 48 kHz) → `/api/voice` → ffmpeg normalisation → **Groq
 `whisper-large-v3`** (185–250 ms) → the tiered runtime → Piper TTS (**111–124 ms** warm), spoken
 back as base64 WAV. Action turns land at **~250–580 ms**; conversational turns wait on a model and
-land at 1.1–2.8 s. Per-stage timings for a real turn are in
-`report/kiosk-runtime-measurement-trace.md`, including the refusal path, where the tier-0 rule
-returns in 0 ms and no model is loaded.
+land at 1.1–2.8 s. Per-stage timings for a real turn are reported by the live service's `/api/decide`
+trace (a routine "where is the washroom" turn returns `total_ms` ≈ 241 ms), and the head's per-row
+cost is 120.8 ms in `report/laya-safety5_rows.json`. The refusal path, where the tier-0 rule returns
+in 0 ms and no model is loaded, is visible in the same trace shape.
+
+`report/kiosk-runtime-measurement-trace.md` is an **older trace, from before the tier-0 layer
+existed** (`qwen3:4b` via Ollama, 212 in-house rows, tier 0 marked "designed, not yet built"). It is
+kept for provenance and is **not** the evidence for any number in this README.
 
 The demo frontend ships as well: [`web/index.html`](web/index.html) (the full-bleed "focus mode" with
 the trace as an overlay), [`web/robot.js`](web/robot.js) (the three.js scene) and the API in
@@ -173,7 +204,7 @@ Read this before quoting any number above.
 
 * **Not a benchmark.** The evaluation set is hand-built, 160 rows, with a 50/50 dev-test split. It
   is a measurement instrument we control, not a public benchmark, and it is small: one flipped row
-  moves recall by about a point.
+  moves test-half recall by **1.2 points** (1/83).
 * **Not a deployed robot.** There is no hardware in the loop. Actions are typed (`robot.navigate_to`,
   `robot.stop`, `robot.escalate_to_human`) and the demo drives a simulator.
 * **Not a fairness result.** Parity 20/20 comes substantially from rules (see §3).
@@ -192,16 +223,17 @@ Read this before quoting any number above.
 ## 9. Repository map
 
 ```
-src/        six packages — runtime/, models/, data/, eval/, demo/, dev/ (map: src/README.md)
+src/        seven packages — runtime/, models/, data/, eval/, demo/, dev/, publish/ (map: src/README.md)
 web/        the demo frontend and the HTTP API (index.html, robot.js, three.js vendor, app.py)
-research/   eleven research notes: decision architecture, evaluation methodology, LLM providers,
+research/   twelve research notes: decision architecture, evaluation methodology, LLM providers,
             ASR/TTS, MCP spec, demo film, WebGL performance, failure atlas, training log, intent
             routing, calibration and risk
 docs/       model lineage, findings, research impact, tier-3 decision, MCP design
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
-report/     every measurement quoted in this README, as JSON or JSONL  (40 files)
+report/     every measurement quoted in this README, as JSON or JSONL  (41 files)
 models/     MANIFEST.md plus configs/ — each run's full training block, no weights
-artifacts/  both film cuts, the card assets, and the audio the system actually heard
+artifacts/  three film cuts (demo.mp4 78.2 s, demo_1080.mp4 88.6 s, muks_demo.mp4 44.0 s),
+            the card assets, and the audio the system actually heard
 
 **Training code is in the repository, not just the results.** `src/models/train_safety.py` replays a
 checkpoint's recorded hyperparameters through the `laya-train` CLI, and
@@ -209,7 +241,11 @@ checkpoint's recorded hyperparameters through the `laya-train` CLI, and
 wrote (epochs, learning rates, the RLCD objective, the sigma schedule, seeds) — so a reviewer can see
 what produced a checkpoint without the 13 GB of weights. `src/models/setfit_intent.py` trains the shipped
 intent head end to end; `src/data/make_laya_data.py`, `src/data/make_retrain_data.py` and the
-`src/make_safety_*.py` family build the datasets.
+`src/data/make_safety_*.py` family build the datasets.
+
+`src/publish/make_release.py` regenerates the published repository from this tree — **this repo is
+generated**. Edits made in the published clone are overwritten on the next publish; send patches as
+issues instead.
 ```
 
 Start here: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the system is put together,
@@ -225,7 +261,9 @@ utterance and its probability, [`SYNOPSIS.md`](SYNOPSIS.md) for the narrative,
 
 ## 10. Licence and data
 
-Code: MIT. The evaluation prompts and the rule patterns are original work written for this project.
+Code: MIT (see `LICENSE`). Prose, measurement documents and the rule patterns are original work
+written for this project and released under the same MIT terms — `NOTICE.md` says so explicitly
+rather than implying a second licence.
 The demo films, the three.js vendor copy and the Piper voice references are included as
 the demo surface. No third-party corpus is redistributed here. `whisper-large-v3` (Groq), `gpt-oss-120b` (Groq),
 Piper voices and the Laya base checkpoints remain under their own licences and are referenced, not

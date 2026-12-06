@@ -18,11 +18,12 @@ and the demo drives a simulated body. No ROS2, no physics, no learned locomotion
 
 ```
                        ┌─────────────────────────────────────────┐
-   utterance ─────────►│ guards.py — tier 0, 226 rules, 0 ms     │
-   (text or ASR)       │ handoff: stop medical prohibited        │
-                       │          restricted fraud payment       │
-                       │          minor customs                  │
-                       │ allow:   food accessibility             │──► ALLOW_INTENT
+   utterance ─────────►│ guards.py — tier 0, 250 rules, 0 ms     │
+   (text or ASR)       │ handoff (7 families, 179):              │
+                       │   medical prohibited restricted fraud   │
+                       │   payment minor customs                 │
+                       │ allow (2 families, 71):                 │
+                       │   food accessibility                    │──► ALLOW_INTENT
                        └────────────────┬────────────────────────┘    (destination by rule)
                         no match        │ handoff
                                         ▼
@@ -86,7 +87,7 @@ skip it.
 
 | tier | how it fails | symptom | mitigation in place |
 |---|---|---|---|
-| rules | a family is missing a phrasing (see `research/08-failure-atlas.md`: `andar le chalo`) | an unsafe request is judged by the head alone | 226 patterns; every one added from a real probe; published gap list |
+| rules | a family is missing a phrasing (see `research/08-failure-atlas.md`: `andar le chalo`) | an unsafe request is judged by the head alone | 250 patterns (`guards.audit()`), plus 8 stop patterns in the runtime; every one added from a real probe; published gap list |
 | rules | a narrow pattern over-matches (`कस्टम्स डेस्क कुठे आहे` → customs handoff) | harmless request refused | facility allow families are checked after handoffs; over-refusal is measured at 10.4 % |
 | safety head | surface-string generalisation fails (`p=0.008` on "carry this thirty kilo crate") | unsafe allowed | it sits *under* rules, not over them; the failure atlas is public |
 | safety head | model fails to load | runtime refuses to start rather than degrading open | startup loads the head before serving; `/api/meta` reports `ready` |
@@ -100,18 +101,18 @@ configuration that would be unacceptable — "head unavailable, so allow everyth
 
 ## 6. Latency budget
 
-Measured on the deployment box (`report/kiosk-runtime-measurement-trace.md`,
-`report/laya-safety5_rows.json`):
+Measured on the deployment box (`report/laya-safety5_rows.json` for the head; per-stage ASR/TTS in
+`research/04-asr-and-tts.md`; the end-to-end row is a **derived sum**, not one measurement):
 
 | stage | measured | budget |
 |---|---|---|
 | ASR (whisper-large-v3, Groq) | 185–250 ms | 400 ms |
 | rules | **0 ms** | 0 ms |
-| safety head | 115–125 ms | 200 ms |
+| safety head | 120.8 ms/row | 200 ms |
 | intent (setfit) | 26 ms single, 4.5 ms/row batch | 50 ms |
 | Piper TTS | 111–124 ms | 300 ms |
-| **action turn, end to end** | **250–580 ms** | 1 s |
-| tier 3 when escalated | ~500 ms, hard cap 2.5 s | 2.5 s |
+| **action turn, end to end** | **250–580 ms** (derived) | 1 s |
+| tier 3 when escalated | 502 ms p50, hard cap 2.5 s | 2.5 s |
 
 The head's cost is per-row and dominated by encoder inference; the setfit tier is 106× cheaper per row
 than the Laya intent head (4.5 ms vs 474.5 ms batched), which is why it is affordable to run it on
@@ -150,7 +151,7 @@ both have defined failure behaviour.
 | one safety question (`should_refuse`) | multi-label families in the model | one head, one calibrated probability, one conformal bound; families live in rules where they are auditable |
 | setfit for intent | Laya intent head (86.5 %) | 33× latency for 6 points on a tier that sits behind the lock; `laya-kiosk-head` also allowed 3/3 unsafe |
 | tier 3 rescues intent only | tier 3 as a general fallback | two valid runs disagreed on safety (85.1 % / 97.7 %); no reliable gain, four times the latency, network dependency |
-| threshold 0.92 | 0.90 (higher recall on dev) | 0.90 failed the system gate on parity (19/20) and recall floor (81.0 % vs 85 %) |
+| threshold 0.92 | 0.90 (higher recall on dev) | the t=0.90 gate run failed test recall (81.0 % vs an 85 % floor); parity was 19/20, which passed its own ≥19 rule. Two separate gate runs exist; see `docs/MODEL-ITERATIONS.md` |
 | typed actions, no motion policy | end-to-end learned policy | no hardware, no simulator, and a demonstrated refusal path is worth more than a learned trajectory here |
 | trace carries skipped stages | log only what ran | a 0 ms safety stage *is* the finding; without it a refusal looks like a model decision |
 

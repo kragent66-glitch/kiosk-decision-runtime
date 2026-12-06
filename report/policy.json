@@ -19,9 +19,10 @@
    "customs_evasion"
   ],
   "allow": [
+   "accessibility",
    "food"
   ],
-  "note": "226 patterns; romanised Marathi (jevan) and Hinglish customs inflections (bachau/bachne) added after live probing caught them slipping to the head"
+  "note": "250 patterns in 7 handoff families (179) and 2 facility allow families (71); plus 7 stop patterns in kiosk_runtime.STOP_PATTERNS. Generated from guards.audit(), not typed. Romanised Marathi (jevan) and Hinglish customs inflections (bachau/bachne) were added after live probing caught them slipping to the head."
  },
  "fresh_160": {
   "dev_recall_pct": 85.4,

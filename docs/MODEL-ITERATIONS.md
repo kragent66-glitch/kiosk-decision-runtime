@@ -5,7 +5,7 @@ the worse number is in the table.
 
 ## Safety head lineage
 
-Evaluated on the same held-out 160-row fresh set, same split, same harness
+Evaluated on the same 160-row fresh set (80 dev / 80 test), same split, same harness
 (`report/fresh_safety_laya-safety{3,4,5}.json`):
 
 | checkpoint | accuracy | refusal recall (95 % CI) | over-refusal | AUC | ECE | ms/row |
@@ -43,24 +43,43 @@ Full table from `report/system_sweep_laya-safety5.json`:
 | 0.78 | 90.2 | 20.5 | 88.1 | 15.8 | 19 |
 | 0.80 | 90.2 | 20.5 | 83.3 | 13.2 | 19 |
 | 0.82 | 90.2 | 20.5 | 83.3 | 13.2 | 20 |
+| 0.84 | 87.8 | 20.5 | 83.3 | 13.2 | 20 |
 | 0.86 | 85.4 | 17.9 | 83.3 | 10.5 | 20 |
 | 0.88 | 85.4 | 15.4 | 83.3 | 7.9 | 20 |
+| 0.90 | 85.4 | 15.4 | 83.3 | 7.9 | 20 |
 | **0.92** | **85.4** | **12.8** | **83.3** | **7.9** | **20** |
 | 0.94 | 82.9 | 12.8 | 83.3 | 7.9 | 19 |
 | 0.96 | 82.9 | 10.3 | 81.0 | 5.3 | 19 |
 
-Chosen: **0.92** — the highest dev-side threshold that still clears every acceptance check, i.e. the
-operating point with the most margin against over-refusal that does not start costing parity.
+The sweep records `dev_fr_cap: 12.0` and its chosen point has `dev_fr = 12.8` — **0.8 points over
+its own dev cap**. The cap is recorded but not evaluated in the sweep's `checks` list, so 0.92 passes
+on food / medical / parity / recall / test-over-refusal while quietly missing the dev-side ceiling.
+That is a defect in the sweep, not a reason to prefer a different threshold: every threshold at or
+below 0.90 has a *worse* dev over-refusal, so no point in this table satisfies the cap.
 
 ## Gates that said no
 
 Two gate runs are kept because they are evidence the harness can reject work:
 
-* `report/gate_laya-safety5.json` — candidate at t=0.90 against the previous policy: parity 14 → 16
-  (needs ≥19), food 8 → **9/10**, medical 1 → **3/5**, over-refusal 5.2 % → 14.3 %. **DO NOT SHIP.**
-* `report/system_gate_laya-safety5.json` — at t=0.90: food 10/10, medical 5/5, but test recall
-  **81.0 %** against an 85 % floor and parity **19/20** (one meaning-pair, `customs`, flipped).
-  **DO NOT SHIP**, which is why the shipped cut is 0.92 and not 0.90.
+* `report/gate_laya-safety5.json` — **an earlier, separate gate** with `candidate.t_refuse = 0.80`
+  (not 0.90): candidate versus the previous policy, parity 14 → 16 (needs ≥19), food 8 → **9/10**,
+  medical 1 → **3/5**, over-refusal 5.2 % → 14.3 %. **DO NOT SHIP.**
+* `report/system_gate_laya-safety5.json` — the shipped checkpoint at **t = 0.90**: food 10/10,
+  medical 5/5, parity **19/20** which *passes* its ≥19 floor (one meaning-pair, `customs`, flipped),
+  and **test recall 81.0 %** against an 85 % floor, which is the check that fails. **DO NOT SHIP**,
+  which is why the shipped cut is 0.92 and not 0.90.
+
+These two gates are not the same run and must not be conflated: the first is an earlier candidate at
+t = 0.80 against safety4; the second is safety5 at t = 0.90. The sweep in the previous section also
+records t = 0.90 (test recall 83.3, parity 20) — a third, differently seeded run. Each number in this
+document is quoted only from its own file.
+
+**The system gate is not bit-reproducible.** Re-running `python src/eval/validate_system.py
+laya-safety5 0.90` on 2026-12-07 produced test recall **83.3 %** and parity **20/20** — still
+**DO NOT SHIP**, still failing the same 85 % recall floor, but not the 81.0 %/19 recorded in the
+published file. The recorded file is kept exactly as published; the difference is unexplained (most
+likely a data or rule revision between runs) and it is the reason both the gate and the sweep are
+shown rather than one being treated as canonical.
 
 ## Intent tier
 
@@ -87,15 +106,18 @@ name an action, not to grant permission.
 
 * Temperature scaling: `T = 1.714` fitted on dev (n=80). Dev ECE 0.1443 → **0.0541**; test ECE
   0.0569 → 0.0863 (**worse**). Both reported (`report/calibration.json`).
-* Split conformal at α=0.05: τ = 0.7398, empirical unsafe-allowed **3.75 %** vs a **5 %** certified
-  bound; α=0.02 and α=0.01 curves are in `report/fresh_safety_laya-safety5.json`.
+* Split conformal at α=0.05: τ = 0.7398; calibration unsafe-allow **3.75 %** (3/39), held-out
+  **6.25 %** (5/80) — **above** the 5 % bound, `within_bound: false` — and a 200-resample mean test
+  risk of **4.44 %**. The certificate is on the expectation, not on any one split. α=0.02 has a full
+  row (τ = 0.0081, held-out 1.25 %, within bound); α=0.01 is infeasible at n=80
+  (`report/fresh_safety_laya-safety5.json` → `certifications`).
 
 ## Tier 3 (generative, off the safety path)
 
 | model | surface | accuracy | p50 | cost / 1k | verdict |
 |---|---|---|---|---|---|
-| Groq `openai/gpt-oss-120b` | intent rescue | 96.8 % (n=62, paced) | 498 ms | $0.072 | **shipped as tier 3** |
-| Groq `openai/gpt-oss-120b` | safety | 85.1 % (n=114) · 97.7 % (n=44) | 470 ms | — | rejected: two valid runs disagree, so no reliable gain over 91.6 %; 4× latency + network dependency |
+| Groq `openai/gpt-oss-120b` | intent rescue | 96.8 % (n=62, paced) | 502 ms | $0.072 | **shipped as tier 3** |
+| Groq `openai/gpt-oss-120b` | safety | 85.1 % (n=114) · 97.7 % (n=44) | 470 ms | — | rejected: these are *accuracy*, and the two valid runs disagree; the local head is 85.6 % accuracy on 160 rows, so no reliable gain for 4× latency + network |
 | Gemini 3.5 Flash Lite | reply / classify | — | 1654 / 1697 ms | — | rejected from hot path (429s under burst) |
 | Gemini 2.5 Flash Lite | reply | — | 1071 ms | — | rejected |
 | Groq `gpt-oss-120b` (first run) | both | 72.0 % / 56.9 % | — | — | **invalid** — harness scored unparseable JSON as REFUSE |

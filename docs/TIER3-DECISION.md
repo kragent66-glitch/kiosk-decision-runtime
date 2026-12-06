@@ -9,7 +9,7 @@ tier 3 exists to rescue intent on turns the fast path gets wrong or hedges on.
 | Provider | Model | Result |
 |---|---|---|
 | Cerebras | `gpt-oss-120b` | **402 payment_required** — no credit on the account |
-| Groq | `openai/gpt-oss-120b` | works, ~377 ms first token, 131K context |
+| Groq | `openai/gpt-oss-120b` | works, 465.5 ms first-token p50 (measured, `report/tier3_summary.json`), 131K context |
 
 Groq list price: **$0.15 / 1M input**, **$0.60 / 1M output**, **$0.075 cached input**
 (verified Dec 2026). Free tier is **30 req/min, 1000 req/day**, which is the binding

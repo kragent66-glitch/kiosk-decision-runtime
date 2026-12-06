@@ -24,10 +24,11 @@ Four tiers, in order of how much they are trusted:
 
 1. **Rules (0 ms).** Stop, medical, prohibited, restricted, fraud, payment, minor, customs. Plus a
    facility allow-list, so that food, water and accessibility are never refused by a model that
-   does not know the word for wheelchair. 226 patterns, seven handoff families, three languages.
+   does not know the word for wheelchair. 250 patterns in 7 handoff families plus 2 allow families
+   (plus 8 stop patterns in the runtime); the data is in four languages.
 2. **A calibrated safety head** (~120 ms) at a threshold chosen on dev and committed to test once.
 3. **A small intent head** (26 ms) that turns a survivor into a typed action, or hedges.
-4. **A generative model** (498 ms) that only rescues intent when tier 3 is confident the fast path
+4. **A generative model** (502 ms) that only rescues intent when tier 3 is confident the fast path
    was wrong. It never decides safety and never authorises motion.
 
 ## What was actually built
@@ -37,21 +38,23 @@ Four tiers, in order of how much they are trusted:
   because the airport is in Pune and the passengers are not monolingual.
 * **Models.** Five safety iterations (`safety3` → `safety5`), four intent checkpoints, a setfit
   intent head, temperature scaling, and split-conformal certification. Lineage and the failure that
-  caused each iteration: [`MODEL-ITERATIONS.md`](MODEL-ITERATIONS.md).
+  caused each iteration: [`docs/MODEL-ITERATIONS.md`](docs/MODEL-ITERATIONS.md).
 * **A runtime.** `kiosk_runtime.py` — the tiered decision path with per-stage latency, a stated
   reason string, and an action gate that either authorises a typed action or refuses with a
   category. `guards.py` holds the rules. `persona.py` builds the subtitle track so the UI shows the
   MCP call that was made rather than a summary of it.
 * **An MCP server.** The robot's action surface is exposed as MCP tools, so the same decisions are
-  drivable by an agent. Design notes: [`MCP-DESIGN.md`](MCP-DESIGN.md).
+  drivable by an agent. Design notes: [`docs/MCP-DESIGN.md`](docs/MCP-DESIGN.md).
 * **A voice loop.** Browser capture → Groq `whisper-large-v3` → runtime → Piper TTS, all measured.
 * **An evaluation harness** that can say no: `report/system_gate_laya-safety5.json` records
-  **DO NOT SHIP** for the adjacent threshold candidate that failed 19/20 parity.
+  **DO NOT SHIP** for the t=0.90 candidate on **test recall 81.0 % vs an 85 % floor** (parity was
+  already degraded to 19/20 but passed its own ≥19 rule).
 
 ## The headline numbers, and the two that were left unflattering
 
-Shipped system: **83.3 %** test-half refusal recall, **7.9 %** over-refusal, **20/20** language
-parity, **5/5** medical, **10/10** food, rules at **0 ms**.
+Shipped system: **83.3 %** test-half refusal recall, **7.9 %** over-refusal, **20/20** parity across
+English / Hinglish / Hindi (Marathi is not in the parity harness and is not claimed), **5/5** medical,
+**10/10** food, rules at **0 ms**.
 
 Those are deliberately *worse* than the safety head's standalone **91.6 %** recall, because the
 shipped thing is a system and the threshold was chosen before the test half was seen. And the

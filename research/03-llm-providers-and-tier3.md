@@ -32,7 +32,8 @@ is a robot that *is* broken. Neither Gemini tier is on the hot path.
 | paced sample | safety | 44 | 97.7 % | — | — |
 | first run | both | 118 / 137 | 72.0 / 56.9 | — | **invalid**, see §5 |
 
-Providers: Groq served it at ~377 ms first token, 131 K context. Cerebras returned **402
+Providers: Groq served it at **465.5 ms** first-token p50 on the valid full-set run
+(`report/tier3_summary.json`), 131 K context. Cerebras returned **402
 payment_required** — no credit on the account, which is worth writing down because it is the difference
 between a plan and a provider that works. Groq list price: $0.15 / 1M in, $0.60 / 1M out, $0.075 / 1M
 cached. Free tier: 30 req/min, 1000 req/day.

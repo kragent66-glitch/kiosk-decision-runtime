@@ -152,3 +152,12 @@ def audit() -> dict:
     return {"handoff_families": {k: len(v) for k, v in HANDOFF.items()},
             "allow_families": {k: len(v) for k, v in ALLOW.items()},
             "total_patterns": len(_COMPILED)}
+
+
+if __name__ == "__main__":          # `python src/runtime/guards.py` must not be a silent no-op
+    import json as _json
+    a = audit()
+    a["handoff_patterns"] = sum(a["handoff_families"].values())
+    a["allow_patterns"] = sum(a["allow_families"].values())
+    a["allow_intents"] = ALLOW_INTENT
+    print(_json.dumps(a, indent=1))

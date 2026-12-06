@@ -112,23 +112,31 @@ async def meta(request):
     except (OSError, json.JSONDecodeError):
         summary = {}
     runs = [r for r in summary.get("runs", []) if r.get("valid")]
-    full = next((r for r in runs if r.get("name") == "full sets"), runs[-1] if runs else {})
+    # The README quotes the paced run (96.8 %, n=62) and explicitly disowns the 97.0 %
+    # run that shared the free-tier quota with a second eval. Serve the same selection,
+    # with every run still listed for transparency.
+    chosen = (next((r for r in runs if r.get("name") == "sample70 paced"), None)
+              or (runs[-1] if runs else {}))
     tier3 = {
         "model": summary.get("model", "gpt-oss-120b"),
         "provider": summary.get("provider", "groq"),
         "enabled": os.environ.get("MUKS_TIER3", "1") == "1",
-        "intent_accuracy_pct": (full.get("intent") or {}).get("accuracy_pct"),
-        "intent_n": (full.get("intent") or {}).get("n"),
-        "safety_accuracy_pct": (full.get("safety") or {}).get("accuracy_pct"),
-        "safety_n": (full.get("safety") or {}).get("n"),
-        "latency_ms_p50": (full.get("intent") or {}).get("total_ms_p50"),
-        "cost_usd_per_1k": (full.get("intent") or {}).get("cost_usd_per_1k_calls"),
+        "selected_run": chosen.get("name"),
+        "intent_accuracy_pct": (chosen.get("intent") or {}).get("accuracy_pct"),
+        "intent_n": (chosen.get("intent") or {}).get("n"),
+        "safety_accuracy_pct": (chosen.get("safety") or {}).get("accuracy_pct"),
+        "safety_n": (chosen.get("safety") or {}).get("n"),
+        "latency_ms_p50": (chosen.get("intent") or {}).get("total_ms_p50"),
+        "cost_usd_per_1k": (chosen.get("intent") or {}).get("cost_usd_per_1k_calls"),
         "pricing_usd_per_1m": summary.get("pricing_usd_per_1m"),
         "all_runs": [{"name": r["name"],
                       "intent": (r.get("intent") or {}).get("accuracy_pct"),
-                      "safety": (r.get("safety") or {}).get("accuracy_pct")} for r in runs],
+                      "intent_n": (r.get("intent") or {}).get("n"),
+                      "safety": (r.get("safety") or {}).get("accuracy_pct"),
+                      "safety_n": (r.get("safety") or {}).get("n")} for r in runs],
         "conclusion": summary.get("conclusion"),
-        "note": "escalation only; local heads stay authoritative for safety",
+        "note": ("escalation only; local heads stay authoritative for safety. The headline "
+                 "intent figure is the paced run; see all_runs"),
     }
 
     return JSONResponse({

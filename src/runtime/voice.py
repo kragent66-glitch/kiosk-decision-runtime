@@ -1,10 +1,10 @@
 """Voice front end: Groq ASR in, edge-tts out, plus a reply generator.
 
-Speech recognition is Groq's whisper-large-v3-turbo ($0.04/hour, 114-216x realtime,
+Speech recognition is Groq's whisper-large-v3 ($0.04/hour, 114-216x realtime,
 99+ languages) because it is both cheap and fast enough to keep a voice turn under
-the conversational budget. Text to speech is edge-tts, which has real en-IN / hi-IN /
-mr-IN neural voices for free -- Piper is installed as the offline fallback but its
-first-audio latency on a CPU needs measuring before we rely on it.
+the conversational budget. Text to speech is Piper, local, whose first-audio cost is
+measured per language into report/voice_latency.json (118 / 113 / 154 ms en/hi/mr on
+this box); edge-tts is the cloud fallback for the film, not the kiosk.
 
 Every call returns its own wall time so the UI can show ASR and TTS as separate
 surfaces rather than hiding them inside "total".
@@ -42,8 +42,11 @@ VOICES = {
     "mr": "mr-IN-ManoharNeural",
 }
 
-# Piper voices (local, primary). Measured on this box, first audio:
-#   en 189 ms | hi 272 ms | mr 445 ms  -- 4-8x faster than edge-tts and offline.
+# Piper voices (local, primary). Measured on this box, first audio, spoken reply:
+#   en 118 ms | hi 113 ms | mr 154 ms  (report/voice_latency.json, n=7 per cell).
+# versus edge-tts at 1553-2192 ms: roughly 10x faster and offline.
+# These are per-sentence figures -- a bare "Stopped." synthesises in ~65 ms -- so the
+# artefact, not this comment, is the source of truth.
 PIPER_DIR = ROOT / "models" / "piper"
 PIPER_VOICES = {
     "en": "en_GB-alan-medium",

@@ -40,11 +40,21 @@ cat report/policy.json               # the shipped operating point and its accep
 ```bash
 python src/eval/check_claims.py      # exits non-zero if any load-bearing prose claim drifts from report/
 python src/dev/check_links.py        # exits non-zero on a broken relative link or dead src/ path
+python src/dev/test_check_claims.py  # proves the checker itself fails on the lies it used to accept
 ```
 
-`check_claims.py` hard-codes ~35 claims (value, source JSON path, and the prose files that quote it)
-and recomputes each from `report/`. It exists because four documents once quoted a number the cited
-file did not contain. Run it before quoting anything.
+`check_claims.py` recomputes **52 values** from `report/` and asserts **44 of them in prose**; the
+rest are declared `INTERNAL` with a reason, and the checker fails if a value is neither quoted nor
+declared, so a new number cannot be added and silently left unchecked. It also sweeps every `NN %`
+and `NN ms` in `README.md` and `SYNOPSIS.md` against the numbers in the artefacts, which is what
+catches an invented figure, and it bans nineteen retired literals — the old guard count, the
+harness-bug accuracy, the misread calibration rate — from every markdown file. It exists because four
+documents once quoted a number the cited file did not contain.
+
+`test_check_claims.py` copies the documents and artefacts to a temp directory, checks the
+**unmutated** copy passes, then applies five plausible lies one at a time — recall doubled,
+over-refusal quartered, `test_recall` moved 83.3 → 60, a resurrected `226 guards`, an invented
+`99.4 %` — and fails unless the checker rejects each of them. Run it after touching the checker.
 
 ## The safety measurements  [weights]
 

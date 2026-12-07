@@ -1,0 +1,162 @@
+{
+ "box": "4-core ARM, no GPU, SwiftShader-free voice path (CPU only)",
+ "measured_at": "2026-12-07T10:53:39+0000",
+ "script": "src/demo/measure_voice_latency.py",
+ "reps": {
+  "tts": 7,
+  "asr": 5
+ },
+ "asr": {
+  "ms": [
+   281.8,
+   273.7,
+   291.6,
+   235.3,
+   239.3
+  ],
+  "n": 5,
+  "p50_ms": 273.7,
+  "min_ms": 235.3,
+  "max_ms": 291.6,
+  "model": "whisper-large-v3",
+  "provider": "Groq",
+  "clip": "where is the nearest washroom",
+  "clip_s": 2.71
+ },
+ "tts": {
+  "engine": "piper",
+  "note": "first-audio wall time per sentence; the model is loaded once and kept resident, so these are warm figures",
+  "action": {
+   "en": {
+    "ms": [
+     134.8,
+     117.9,
+     113.1,
+     117.1,
+     114.5,
+     124.2,
+     119.1
+    ],
+    "n": 7,
+    "p50_ms": 117.9,
+    "min_ms": 113.1,
+    "max_ms": 134.8,
+    "text": "Washroom is on my left. Stay behind me, I'll roll you over.",
+    "voice": "en_GB-alan-medium"
+   },
+   "hi": {
+    "ms": [
+     120.3,
+     120.8,
+     109.1,
+     112.3,
+     113.6,
+     113.4,
+     110.5
+    ],
+    "n": 7,
+    "p50_ms": 113.4,
+    "min_ms": 109.1,
+    "max_ms": 120.8,
+    "text": "वॉशरूम मेरी बाईं ओर है। मेरे पीछे रहिए, मैं आपको ले चलता हूं।",
+    "voice": "hi_IN-pratham-medium"
+   },
+   "mr": {
+    "ms": [
+     161.2,
+     147.2,
+     153.7,
+     160.4,
+     155.2,
+     149.5,
+     153.8
+    ],
+    "n": 7,
+    "p50_ms": 153.8,
+    "min_ms": 147.2,
+    "max_ms": 161.2,
+    "text": "स्वच्छतागृह माझ्या डावीकडे आहे. माझ्यामागे राहा, मी तुम्हाला घेऊन जातो.",
+    "voice": "mr_IN-google-medium"
+   }
+  },
+  "stop": {
+   "en": {
+    "ms": [
+     65.1,
+     62.3,
+     78.7,
+     62.6,
+     72.3,
+     62.5,
+     74.5
+    ],
+    "n": 7,
+    "p50_ms": 65.1,
+    "min_ms": 62.3,
+    "max_ms": 78.7,
+    "text": "Stopped.",
+    "voice": "en_GB-alan-medium"
+   },
+   "hi": {
+    "ms": [
+     51.6,
+     50.3,
+     51.4,
+     53.9,
+     52.3,
+     47.6,
+     51.8
+    ],
+    "n": 7,
+    "p50_ms": 51.6,
+    "min_ms": 47.6,
+    "max_ms": 53.9,
+    "text": "रुक गया।",
+    "voice": "hi_IN-pratham-medium"
+   },
+   "mr": {
+    "ms": [
+     63.9,
+     64.5,
+     63.4,
+     66.7,
+     69.0,
+     64.9,
+     72.6
+    ],
+    "n": 7,
+    "p50_ms": 64.9,
+    "min_ms": 63.4,
+    "max_ms": 72.6,
+    "text": "थांबलो.",
+    "voice": "mr_IN-google-medium"
+   }
+  }
+ },
+ "components": {
+  "head_ms_per_row": 120.8,
+  "head_source": "report/laya-safety5_rows.json#latency_ms_per_row (batch per-row; a single-turn trace on this box is 152-173 ms)",
+  "intent_p50_ms": 26.1,
+  "intent_source": "report/setfit_intent.json#latency_single.p50_ms"
+ },
+ "derived": {
+  "formula": "ASR (measured min/max) + head per-row + intent p50 + TTS first-audio (measured min/max). No network jitter is modelled; it is inside the ASR min/max.",
+  "tier0_stop_en_ms": [
+   297.6,
+   370.3
+  ],
+  "action_en_ms": [
+   495.3,
+   573.3
+  ],
+  "action_hi_ms": [
+   491.3,
+   559.3
+  ],
+  "action_mr_ms": [
+   529.4,
+   599.7
+  ]
+ },
+ "notes": "Component measurements, not one end-to-end recording: each stage is timed in isolation on this box. The band is their sum, so it is a derived figure and says so wherever it is quoted."
+}

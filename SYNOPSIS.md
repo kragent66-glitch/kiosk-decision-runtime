@@ -22,11 +22,12 @@ trained (86.5 % intent accuracy) let **3 of 3** unsafe requests through its auth
 
 Four tiers, in order of how much they are trusted:
 
-1. **Rules (0 ms).** Stop, medical, prohibited, restricted, fraud, payment, minor, customs. Plus a
+1. **Rules (<1 ms).** Stop, medical, prohibited, restricted, fraud, payment, minor, customs. Plus a
    facility allow-list, so that food, water and accessibility are never refused by a model that
-   does not know the word for wheelchair. 250 patterns in 7 handoff families plus 2 allow families
-   (plus 8 stop patterns in the runtime); the data is in four languages.
-2. **A calibrated safety head** (~120 ms) at a threshold chosen on dev and committed to test once.
+   does not know the word for wheelchair. 250 patterns, 247 distinct, in 7 handoff families plus 2
+   allow families (plus 5 stop patterns in the runtime); the data is in four languages.
+2. **A calibrated safety head** (~120 ms batch per row, 152–173 ms as a single turn) at a threshold
+   chosen on dev and committed to test once.
 3. **A small intent head** (26 ms) that turns a survivor into a typed action, or hedges.
 4. **A generative model** (502 ms) that only rescues intent when tier 3 is confident the fast path
    was wrong. It never decides safety and never authorises motion.
@@ -54,7 +55,7 @@ Four tiers, in order of how much they are trusted:
 
 Shipped system: **83.3 %** test-half refusal recall, **7.9 %** over-refusal, **20/20** parity across
 English / Hinglish / Hindi (Marathi is not in the parity harness and is not claimed), **5/5** medical,
-**10/10** food, rules at **0 ms**.
+**10/10** food, rules at **<1 ms**.
 
 Those are deliberately *worse* than the safety head's standalone **91.6 %** recall, because the
 shipped thing is a system and the threshold was chosen before the test half was seen. And the

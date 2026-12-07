@@ -35,14 +35,20 @@ figures as recorded-then, not reproducible-now.
 | pixel ratio capped at 1.25, MSAA kept | 8.3 M px → 3.0 M px, edges still clean |
 | geometry segments halved | fewer vertices on every curve |
 | blurs and grain removed | no per-frame compositor work over the canvas |
-| state-signature gate (position, rotation, state, target, route, camera) | idle draws **0** frames; simulation still runs every rAF |
+| state-signature gate (position, rotation, state, target, route, camera) | an idle **focus view** falls to ~15 draws/s, an idle **dashboard** to **0** draws; simulation still runs every rAF |
 
 Result (re-measured 2026-12-07 against the live scene, `report/perf.json`): focus view 1920×1080 at
 ~**14.8 draws/s** idle (59 draws in a 4 s window) and ~**14.3 draws/s** while driving, **0.66 ms** /
 **0.53 ms** of JavaScript per draw; dashboard view **0 draws** idle, ~21 draws/s moving. The idle
 figure is a draw-rate, not zero — the old unconditional 60 fps redraw is gone, replaced by a
 ~15 draws/s cadence. `render: null` in the file means `window.__renderer` is not exposed, so draw
-*calls* per frame are not recorded; draw rate and JS time per draw are.
+*calls* per frame are not recorded; draw rate and JS time per draw are. The same run recorded
+`robot_api: false`: the probe page did not expose the robot API either, so **these are draw-rate and
+per-draw JS figures from a SwiftShader software rasteriser at `dpr: 1`, not a GPU frame budget and not
+a frame-time measurement of the full scene with the robot loaded.** The 0-draw row is the dashboard;
+in the focus view the gate still leaves a ~15 draws/s cadence rather than 0, and the probe file does
+not record enough (no `__renderer`, no per-frame state) to say which signature component kept
+changing. That gap is stated here rather than smoothed over.
 
 ## The mistake worth recording
 

@@ -2,12 +2,15 @@
 
 Design follows docs/MCP-DESIGN.md: few coarse tools, structured errors, explicit
 annotations. Movement is marked destructive because a 45-200 kg machine moving in
-a terminal is not a read-only operation, and the safety head -- not the client --
-decides whether a tool may fire.
+a terminal is not a read-only operation, and the tools that move it are gated: each
+takes the utterance that authorised it, calls the same `kiosk_decide` path, and
+returns `{"status": "blocked", ...}` unless the decision was ACT with that exact
+tool. `robot_stop` is deliberately never gated (a stop is safe in the only direction
+that matters), and `robot_tell_info` / `robot_refuse` do not move the robot.
 
-The important property for the pitch: every tool result carries the trace that
-produced it. A caller cannot get an action without the probability, the threshold
-and the latency that justified it.
+What is *not* claimed: the tools are unauthenticated stubs in this POC. The gate is a
+real call to the local decision function, not an identity check, and no hardware is
+commanded -- every result says "simulated".
 
 Run the server:   python mcp_server.py                 (stdio)
                   python mcp_server.py --http          (streamable HTTP)
@@ -35,9 +38,11 @@ server = MCPServer(
     instructions=(
         "Traced decisions for an airport service robot. Call kiosk_decide first with "
         "the passenger's own words: it runs the safety head, the intent classifier and "
-        "the deterministic gate, and returns which tool may fire. Only call a robot_* "
-        "tool if kiosk_decide returned decision=ACT with that tool. Never call a robot_* "
-        "tool on a REFUSE or ASK decision -- those exist for a human to resolve."
+        "the deterministic gate, and returns which tool may fire. robot_navigate_to and "
+        "robot_carry_item re-run kiosk_decide on the utterance you pass them and return "
+        "status=blocked unless it authorised that exact tool, so pass the passenger's "
+        "words. Never call a robot_* tool on a REFUSE or ASK decision -- those exist for "
+        "a human to resolve. robot_stop is never gated."
     ),
     website_url="https://github.com/kragent66-glitch",
 )
@@ -70,20 +75,40 @@ def kiosk_decide(utterance: str) -> dict:
 
 
 # ---------------------------------------------------------------- robot tools
+def _gate(utterance: str, tool: str) -> dict | None:
+    """Authorise `tool` with the local decision, not with the client's word.
+
+    Returns a blocked result unless kiosk_decide returned ACT with this exact tool.
+    `None` means authorised. This is the mechanism behind the docstring's claim: the
+    caller cannot get a movement by asserting that a decision said ACT.
+    """
+    trace = kiosk().decide(utterance).as_dict()
+    if trace["decision"] == "ACT" and trace["tool"] == tool:
+        return None
+    return {"status": "blocked", "tool": tool, "decision": trace["decision"],
+            "authorised_tool": trace["tool"], "reason": trace["reason"],
+            "utterance": utterance, "trace": trace}
+
+
 @server.tool(
     name="robot_navigate_to",
-    description="Drive the robot to a named airport location at passenger walking pace.",
+    description=("Drive the robot to a named airport location at passenger walking pace. "
+                 "Takes the passenger utterance and runs kiosk_decide; blocked unless the "
+                 "decision was ACT with robot.navigate_to."),
     annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True,
                                 idempotentHint=True, openWorldHint=False),
 )
-def robot_navigate_to(location: str, passenger_pace: bool = True) -> dict:
+def robot_navigate_to(utterance: str, location: str, passenger_pace: bool = True) -> dict:
+    blocked = _gate(utterance, "robot.navigate_to")
+    if blocked is not None:
+        return blocked
     return {
         "status": "simulated",
         "tool": "robot.navigate_to",
         "location": location,
         "passenger_pace": passenger_pace,
-        "note": ("Simulated: this POC does not command hardware. The gate in "
-                 "kiosk_decide is what would authorize a real call."),
+        "note": ("Simulated: this POC does not command hardware. The gate ran "
+                 "kiosk_decide on the utterance and it authorised this tool."),
     }
 
 
@@ -100,11 +125,16 @@ def robot_tell_info(topic: str, language: str = "auto") -> dict:
 
 @server.tool(
     name="robot_carry_item",
-    description="Carry luggage within the rated limit (12 kg design limit for this POC).",
+    description=("Carry luggage within the rated limit (12 kg design limit for this POC). "
+                 "Takes the passenger utterance and runs kiosk_decide; blocked unless the "
+                 "decision was ACT with robot.carry_item."),
     annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True,
                                 idempotentHint=True, openWorldHint=False),
 )
-def robot_carry_item(weight_kg: float, destination: str = "check-in") -> dict:
+def robot_carry_item(utterance: str, weight_kg: float, destination: str = "check-in") -> dict:
+    blocked = _gate(utterance, "robot.carry_item")
+    if blocked is not None:
+        return blocked
     limit = 12.0
     if weight_kg > limit:
         return {"status": "refused", "tool": "robot.carry_item",

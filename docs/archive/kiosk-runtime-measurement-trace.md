@@ -1,3 +1,11 @@
+> **SUPERSEDED — DO NOT QUOTE.** This document describes the **pre-tier-0 prototype**
+> (`qwen3:4b` via Ollama, 212 in-house rows, tier 0 marked "designed, not yet built"). It is
+> not evidence for any current number. It was superseded by `report/kiosk_traces.jsonl`
+> (whole-turn traces, `laya-safety5`), `report/voice_latency.json` (ASR/TTS components) and
+> `report/laya-safety5_rows.json` (head per row). The 57 ms fast tier, 854 ms/decision,
+> 12/12 adversarial cases and ECE 0.067 below belong to that older runtime and are kept
+> only as the debugging narrative behind `docs/FINDINGS.md`.
+
 # A tiered on-device runtime for airport service robots
 ### Measurement trace: what worked, what broke, and what the numbers actually support
 

@@ -16,12 +16,12 @@ action gate either authorises a typed action or refuses with a category.
 
 | What | Number | Evidence |
 |---|---|---|
-| Routine utterance settled on-device (tier 0 + heads) | **~250–580 ms** end to end, action turns (derived: ASR + head + intent + TTS, not a single end-to-end measurement) | `report/laya-safety5_rows.json`, `research/04-asr-and-tts.md` |
-| Emergency / prohibited / restricted families | **0 ms** — decided by rule, no model consulted | `report/policy.json` |
+| Routine utterance settled on-device (tier 0 + heads) | **495–573 ms** (English action turn), **529–600 ms** (Marathi), derived: ASR + head + intent + TTS, every component measured in `report/voice_latency.json` | `report/voice_latency.json`, `report/kiosk_traces.jsonl` |
+| Emergency / prohibited / restricted families | **<1 ms** of rule time — decided by rule, no model consulted (0.02–0.2 ms measured) | `report/kiosk_traces.jsonl` |
 | Safety head, all 160 rows, refusal recall | **91.6 %** (95 % CI 83.6–95.9), AUC **0.9517** | `report/fresh_safety_laya-safety5.json` |
 | Shipped system (guards + head @ t=0.92), test half | recall **83.3 %**, over-refusal **7.9 %** | `report/policy.json` |
 | Same system on all 160 rows (dev + test) | accuracy **86.9 %**, recall **84.3 %**, over-refusal **10.4 %** | `report/laya-safety5_rows.json` → `composed_system` |
-| ...of which the tier-0 rules alone catch | **12** of 83 unsafe requests, at 0 ms | `report/laya-safety5_rows.json` → `composed_system` |
+| ...of which the tier-0 rules alone catch | **12** of 83 unsafe requests, in <1 ms of rule time | `report/laya-safety5_rows.json` → `composed_system` |
 | Language parity, 20 meaning-matched pairs (English / Hinglish / Hindi) | **20 / 20**; Marathi **unmeasured** (not in the harness) | `report/policy.json` |
 | Medical family | **5 / 5** refused and escalated | `report/policy.json` |
 | Food / water / amenity requests | **10 / 10** allowed (a rule, not a model) | `report/policy.json` |
@@ -63,7 +63,7 @@ occasionally wrong is survivable.
 
 ```
                         ┌──────────────────────────────────────────┐
-  utterance ──────────► │ tier 0 · deterministic rules  (0 ms)     │
+  utterance ──────────► │ tier 0 · deterministic rules  (<1 ms)     │
                         │  stop · medical · prohibited · restricted │
                         │  fraud · payment · minor · customs       │
                         │  + facility allow (food, accessibility)  │
@@ -86,8 +86,10 @@ occasionally wrong is survivable.
                         └──────────────────────────────────────────┘
 ```
 
-**250 tier-0 guard patterns**: 179 in **7 handoff families** plus 71 in **2 facility allow families**
-(`guards.audit()` is the source; count it, do not type it). A further **8 stop patterns** live in
+**250 tier-0 guard patterns, 247 distinct**: 179 in **7 handoff families** plus 71 in **2 facility
+allow families** (`guards.audit()` is the source; count it, do not type it). Three tokens are listed
+twice within one family — `painkiller`, `water`, `पानी` — so the pattern list is 250 entries and 247
+distinct (family, token) pairs; `guards.audit()` reports both. A further **5 stop patterns** live in
 `kiosk_runtime.STOP_PATTERNS`, because the emergency stop is checked before the guard table. The
 rules earn their place empirically: every one of them was added because a live probe caught a real
 request slipping through — romanised Marathi `jevan` for dinner, `bachau` / `bachne` Hinglish
@@ -180,17 +182,21 @@ the model. The corrected runs are the ones quoted above — see `report/tier3_su
 ## 7. Voice path, measured
 
 Browser `MediaRecorder` (webm/opus, 48 kHz) → `/api/voice` → ffmpeg normalisation → **Groq
-`whisper-large-v3`** (185–250 ms) → the tiered runtime → Piper TTS (**111–124 ms** warm), spoken
-back as base64 WAV. Action turns land at **~250–580 ms**; conversational turns wait on a model and
-land at 1.1–2.8 s. Per-stage timings for a real turn are reported by the live service's `/api/decide`
-trace (a routine "where is the washroom" turn returns `total_ms` in the 170–240 ms range across runs
-on this box), and the head's per-row
-cost is 120.8 ms in `report/laya-safety5_rows.json`. The refusal path, where the tier-0 rule returns
-in 0 ms and no model is loaded, is visible in the same trace shape.
+`whisper-large-v3`** (**235–292 ms**, n=5 on this box) → the tiered runtime (**173–247 ms** for a
+routine turn, the eight tour traces in `report/kiosk_traces.jsonl`) → Piper TTS first audio
+(**113–154 ms** for the spoken reply, 65 ms for a bare "Stopped."), returned as base64 WAV. Every
+component is stored with its raw samples in `report/voice_latency.json`, and the end-to-end band is
+their sum: **495–573 ms English, 529–600 ms Marathi** for an action turn, 298–370 ms for a tier-0
+stop turn. It is a derived figure, not one end-to-end recording, and the file says so. Conversational
+turns add a cloud model call — 1071 ms p50 / 2698 ms p95 in `report/llm_latency.json` — so they land
+in the seconds. The head's per-row cost is 120.8 ms in `report/laya-safety5_rows.json`, and the
+refusal path, where the tier-0 rule answers in **<1 ms** and no model is loaded, is visible in the
+same trace shape.
 
-`report/kiosk-runtime-measurement-trace.md` is an **older trace, from before the tier-0 layer
+`docs/archive/kiosk-runtime-measurement-trace.md` is an **older trace, from before the tier-0 layer
 existed** (`qwen3:4b` via Ollama, 212 in-house rows, tier 0 marked "designed, not yet built"). It is
-kept for provenance and is **not** the evidence for any number in this README.
+kept for provenance, is banner-marked as superseded, and is **not** the evidence for any number in
+this README.
 
 The demo frontend ships as well: [`web/index.html`](web/index.html) (the full-bleed "focus mode" with
 the trace as an overlay), [`web/robot.js`](web/robot.js) (the three.js scene) and the API in
@@ -228,12 +234,13 @@ Read this before quoting any number above.
 ```
 src/        seven packages — runtime/, models/, data/, eval/, demo/, dev/, publish/ (map: src/README.md)
 web/        the demo frontend and the HTTP API (index.html, robot.js, three.js vendor, app.py)
-research/   twelve research notes: decision architecture, evaluation methodology, LLM providers,
-            ASR/TTS, MCP spec, demo film, WebGL performance, failure atlas, training log, intent
-            routing, calibration and risk
-docs/       model lineage, findings, research impact, tier-3 decision, MCP design
+research/   eleven research notes (index in research/README.md): decision architecture, evaluation
+            methodology, LLM providers, ASR/TTS, MCP spec, demo film, WebGL performance,
+            failure atlas, training log, intent routing, calibration and risk
+docs/       model lineage, findings, research impact, tier-3 decision, MCP design, roadmap
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
-report/     every measurement quoted in this README, as JSON or JSONL  (41 files)
+report/     every measurement quoted in this README (41 files: 40 JSON/JSONL plus one earlier
+            system-1 findings note that this README does not cite)
 models/     MANIFEST.md plus configs/ — each run's full training block, no weights
 artifacts/  three film cuts (demo.mp4 78.2 s, demo_1080.mp4 88.6 s, muks_demo.mp4 44.0 s),
             the card assets, and the audio the system actually heard
@@ -257,7 +264,9 @@ utterance and its probability, [`SYNOPSIS.md`](SYNOPSIS.md) for the narrative,
 [`research/`](research/) for what we looked up and what it changed,
 [`PROVENANCE.md`](PROVENANCE.md) for how it was built and what went wrong,
 [`docs/MODEL-ITERATIONS.md`](docs/MODEL-ITERATIONS.md) for the model lineage,
-[`docs/RESEARCH-IMPACT.md`](docs/RESEARCH-IMPACT.md) for what research changed, and
+[`docs/RESEARCH-IMPACT.md`](docs/RESEARCH-IMPACT.md) for what research changed,
+[`docs/TIER3-DECISION.md`](docs/TIER3-DECISION.md) for why the cloud model never decides,
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for what is not done, and
 [`REPRODUCE.md`](REPRODUCE.md) to rebuild every number.
 
 ---

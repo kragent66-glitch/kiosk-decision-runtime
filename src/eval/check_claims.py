@@ -18,6 +18,7 @@ Exit:   0 all claims hold, 1 any mismatch, 2 a source file is missing
 from __future__ import annotations
 
 import json
+import re as _re
 import sys as _sys
 import pathlib as _p
 
@@ -28,6 +29,32 @@ ROOT = _bootstrap.ROOT
 REPORT = ROOT / "report"
 DOC_DIRS = ("docs", "research")
 TOP_DOCS = ("README.md", "SYNOPSIS.md", "PROVENANCE.md", "REPRODUCE.md", "NOTICE.md")
+
+# Documents whose numeric tokens are held to the strictest rule: every `NN %` and `NN ms` there must
+# either be a value recomputed from an artefact or be named in ALLOWED below with a reason. Without
+# this a reviewer can invent "99.4 %" and nothing objects, which is how the 97.7 % tier-3 figure
+# survived a whole round of review.
+SWEPT_DOCS = ("README.md", "SYNOPSIS.md")
+
+# Tokens that are legitimately in the sweated documents but are not derived from `report/`:
+# binaries, floors, hyperparameters and quoted-wrong-values-in-a-story.
+ALLOWED: dict[str, str] = {
+    "2698 ms": "the README rounds the measured p95 of 2698.6 ms down to the nearest millisecond",
+}
+
+# Values recomputed in `values()` that are deliberately not quoted in prose. Every one needs a
+# reason: the coverage check fails if a value appears in neither PROSE nor here, so a new number
+# cannot be added and silently never asserted.
+INTERNAL: dict[str, str] = {
+    "unsafe_allowed": "derived in composed_system; the claim asserted instead is its recall, "
+                      "which is refuse_gold minus this number, so an error here breaks that pair",
+    "c05_ho_within": "a boolean; the claim it backs is the held-out percentage asserted beside it, "
+                     "and it is the value that says the bound was missed",
+    "early_t": "gate_laya-safety5.json holds the earlier t=0.80 candidate that README describes as "
+               "'a separate gate run at t = 0.90' — the two files disagree and the README follows "
+               "system_gate_laya-safety5.json, so this value is deliberately not pinned in prose",
+}
+
 
 # Literals from the pre-fix prose that must never come back. Checked across every markdown file.
 BANNED = [
@@ -67,8 +94,13 @@ def get(obj, *path):
 def guard_counts():
     import guards
     a = guards.audit()
+    pats: list[str] = []
+    for fam in (guards.HANDOFF, guards.ALLOW):
+        for items in fam.values():
+            pats.extend(items)
     return {
         "total": a["total_patterns"],
+        "unique": len(set(pats)),
         "handoff_families": len(a["handoff_families"]),
         "handoff_patterns": sum(a["handoff_families"].values()),
         "allow_families": len(a["allow_families"]),
@@ -86,6 +118,118 @@ def markdown_files():
     for d in DOC_DIRS:
         files += sorted((ROOT / d).glob("*.md"))
     return [f for f in files if f.exists()]
+
+
+# Percentages and millisecond figures, the two units every load-bearing claim in this project uses.
+# `\d` boundaries keep "0.9517" (an AUC) out of the `ms` sweep and vice versa.
+_TOKEN = _re.compile(r"(?<![\w.])(\d{1,4}(?:\.\d+)?)\s?(%|ms)(?![\w])")
+
+
+def numeric_tokens(text: str) -> set[str]:
+    """Every `NN %` / `NN ms` in a document, normalised to `NN %` / `NN ms` form."""
+    return {f"{num} {unit}" for num, unit in _TOKEN.findall(text)}
+
+
+def _json_numbers(obj, out: set[float]) -> None:
+    """Every number anywhere inside a report artefact, however deeply nested."""
+    if isinstance(obj, dict):
+        for v in obj.values():
+            _json_numbers(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _json_numbers(v, out)
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out.add(float(obj))
+
+
+def artifact_numbers() -> set[str]:
+    """Every number that appears in `report/`, rendered in the forms a doc might spell it.
+
+    The sweep asks a deliberately weaker question than the prose assertions do: not "is this the
+    right number for this claim" (that is `prose()`'s job, pinned to an exact value) but "did this
+    number come from our data at all". Invented figures — the 99.4 % and the 97.7 % that survived a
+    review round — fail that question, while a re-derived latency band does not.
+    """
+    nums: set[float] = set()
+    for p in REPORT.iterdir():
+        if p.suffix == ".json":
+            try:
+                _json_numbers(json.loads(p.read_text()), nums)
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                continue
+        elif p.suffix == ".jsonl":
+            for line in p.read_text().splitlines():
+                if line.strip():
+                    try:
+                        _json_numbers(json.loads(line), nums)
+                    except json.JSONDecodeError:
+                        continue
+    out: set[str] = set()
+    for n in nums:
+        for unit in ("%", "ms"):
+            for f in {f"{n:g}", f"{n:.0f}", f"{n:.1f}", f"{n:.2f}"}:
+                out.add(f"{f} {unit}")
+    return out
+
+
+def formatted(v: dict) -> set[str]:
+    """Render each computed value the several ways a document might spell it."""
+    out: set[str] = set()
+    for val in v.values():
+        if not isinstance(val, (int, float)) or isinstance(val, bool):
+            continue
+        for unit in ("%", "ms"):
+            forms = {f"{val:g}", f"{val:.0f}", f"{val:.1f}", f"{val:.2f}"}
+            if float(val).is_integer():
+                forms.add(str(int(val)))
+            for f in forms:
+                out.add(f"{f} {unit}")
+    return out
+
+
+def sweep(v: dict) -> list[str]:
+    """Numeric tokens in SWEPT_DOCS that are neither recomputed nor found in any artefact."""
+    known = formatted(v) | artifact_numbers() | set(ALLOWED)
+    bad = []
+    for doc in SWEPT_DOCS:
+        p = ROOT / doc
+        if not p.exists():
+            continue
+        for tok in sorted(numeric_tokens(p.read_text())):
+            if tok not in known:
+                bad.append(f"{doc}: {tok} appears in no artefact and is not in ALLOWED — "
+                           "either measure it or take it out")
+    return bad
+
+
+def coverage(v: dict, needles: list[tuple[str, str]]) -> list[str]:
+    """Every value must be either quoted in at least one prose assertion, or declared INTERNAL.
+
+    The gap this closes: 51 values were recomputed and 23 were asserted, so a value could be wrong
+    in every document and the checker still passed. A value nobody quotes is a value nobody checks.
+    """
+    text = "\n".join(n for _, n in needles)
+    quoted: set[str] = set()
+    for k, val in v.items():
+        if isinstance(val, bool):
+            continue
+        if isinstance(val, (int, float)):
+            forms = {f"{val:g}", f"{val:.0f}", f"{val:.1f}", f"{val:.2f}"}
+            if float(val).is_integer():
+                forms.add(str(int(val)))
+        elif isinstance(val, str):
+            forms = {val}
+        else:
+            continue
+        if any(f and f in text for f in forms):
+            quoted.add(k)
+    missing = [k for k in v if k not in quoted and k not in INTERNAL]
+    stale = [k for k in INTERNAL if k not in v]
+    out = [f"value {k} is asserted nowhere: quote it in prose() or list it in INTERNAL with a reason"
+           for k in missing]
+    out += [f"INTERNAL names {k}, which is not in values()" for k in stale]
+    return out
+
 
 
 def values() -> dict:
@@ -137,7 +281,9 @@ def values() -> dict:
         "gate_floor": get(gate, "accept", "recall_floor"),
         "gate_parity": gate["parity"],
         "gate_verdict": gate["verdict"],
-        "early_t": get(early, "candidate", "t_refuse"),
+        "c05_ho_within": "a boolean; the claim it backs is the held-out percentage asserted beside it, "
+                     "and it is the value that says the bound was missed",
+    "early_t": get(early, "candidate", "t_refuse"),
         "t3_run": paced["name"],
         "t3_intent": paced["intent"]["accuracy_pct"],
         "t3_n": paced["intent"]["n"],
@@ -146,6 +292,7 @@ def values() -> dict:
         "t3_local_acc": get(tier3, "conclusion", "local_baseline", "safety_accuracy_pct"),
         "t3_cost": paced["intent"]["cost_usd_per_1k_calls"],
         "g_total": g["total"],
+        "g_unique": g["unique"],
         "g_families": g["handoff_families"],
         "g_handoff": g["handoff_patterns"],
         "g_allow_families": g["allow_families"],
@@ -167,30 +314,63 @@ def prose(v) -> list[tuple[str, str]]:
         ("README.md", f"held-out **{v['c05_ho_pct']} %** (5/80) — **above** the 5 % bound"),
         ("README.md", f"200-resample mean **{v['c05_mean']} %**"),
         ("README.md", f"intent **{v['t3_intent']} %** @ p50 **{v['t3_ms']:.0f} ms**"),
-        ("README.md", f"**{v['g_total']} tier-0 guard patterns**"),
-        ("README.md", f"({v['report_files']} files)"),
+        ("README.md", f"**{v['g_total']} tier-0 guard patterns, {v['g_unique']} distinct**"),
+        ("README.md", f"({v['report_files']} files:"),
         ("README.md", f"**{v['stops']} stop patterns**"),
-        ("SYNOPSIS.md", f"patterns in 7 handoff families"),
+        ("SYNOPSIS.md", f"{v['g_total']} patterns, {v['g_unique']} distinct"),
         ("docs/ARCHITECTURE.md", f"plus {v['stops']} stop patterns"),
         ("SYNOPSIS.md", f"{v['g_total']} patterns"),
         ("PROVENANCE.md", f"{v['gate_recall']} % against an 85 % floor"),
         ("docs/MODEL-ITERATIONS.md", f"{v['gate_recall']} %** against an 85 % floor"),
         ("docs/MODEL-ITERATIONS.md", f"`dev_fr = {v['sweep_dev_fr']}`"),
-        ("docs/ARCHITECTURE.md", f"tier 0, {v['g_total']} rules"),
+        ("docs/ARCHITECTURE.md", f"tier 0, {v['g_total']} patterns"),
         ("research/08-failure-atlas.md", f"**{v['recall']} %** (70/83)"),
         ("research/08-failure-atlas.md", f"**{v['rules_caught']}** of 83"),
         ("research/11-calibration-and-risk.md", f"**{v['c05_ho_pct']} %** (5/80)"),
         ("research/07-webgl-performance.md", f"~**{v['perf_idle']} draws/s** idle"),
         ("docs/FINDINGS.md", f"**{v['c05_ho_pct']} %** on the held-out split"),
         ("REPRODUCE.md", "check_claims.py"),
+        # -- values that live further down the README, previously recomputed but never asserted --
+        ("README.md", f"**{v['head_fr']} %**"),
+        ("README.md", f"calibration unsafe-allow **{v['c05_cal_pct']} %** (3/{v['c05_acted']})"),
+        ("README.md", f"\u03c4 = {v['c05_tau']}"),
+        ("README.md", f"with {v['c05_above']:.0f} % of splits above"),
+        ("README.md", f"{v['ms_row']} ms"),
+        ("README.md", f"recall **{v['test_recall']} %**"),
+        ("README.md", f"over-refusal **{v['test_fr']} %**"),
+        ("README.md", f"**{v['gate_parity']}/20**"),
+        ("README.md", f"**{v['gate_verdict']}**"),
+        ("README.md", f"paced {v['t3_n']}-row sample"),
+        ("README.md", f"p50 **{v['t3_ms']:.0f} ms**"),
+        ("README.md", f"{v['t3_safety_full']} % (n=114)"),
+        ("README.md", f"**{v['t3_local_acc']} % accuracy**"),
+        ("README.md", f"${v['t3_cost']:.3f} / 1k calls"),
+        ("README.md", f"{v['g_handoff']} in **7 handoff families**"),
+        ("README.md", f"{v['g_allow']} in **2 facility"),
+        ("docs/TIER3-DECISION.md", f"{v['t3_run']}"),
+        ("research/07-webgl-performance.md", f"**{v['perf_ms']} ms**"),
+        ("PROVENANCE.md", f"{v['perf_moving']} draws/s"),
+        ("research/11-calibration-and-risk.md", f"**{v['c02_tau']}**"),
+        ("research/11-calibration-and-risk.md", f"**{v['c02_ho_pct']} %**"),
         ("NOTICE.md", "MIT"),
     ]
 
 
 def main() -> int:
+    global ROOT, REPORT
+    argv = [a for a in _sys.argv[1:] if not a.startswith("-")]
+    if "--root" in _sys.argv:
+        i = _sys.argv.index("--root")
+        try:
+            ROOT = _p.Path(_sys.argv[i + 1]).resolve()
+        except IndexError:
+            print("FAIL  --root needs a path")
+            return 2
+        REPORT = ROOT / "report"
     verbose = "-v" in _sys.argv
     bad = 0
     v = values()
+    needles = prose(v)
 
     # 1. every computed value must be non-null and in range
     for k, val in v.items():
@@ -200,7 +380,17 @@ def main() -> int:
         if verbose:
             print(f"value  {k:<16} {val!r}")
 
-    # 2. structural invariants of the composed-system artefact
+    # 2. every value must be asserted somewhere, or declared INTERNAL with a reason
+    for msg in coverage(v, needles):
+        print(f"FAIL  {msg}")
+        bad += 1
+
+    # 3. every number in the headline documents must be traceable to an artefact
+    for msg in sweep(v):
+        print(f"FAIL  {msg}")
+        bad += 1
+
+    # 4. structural invariants of the composed-system artefact
     rows = js("laya-safety5_rows.json")
     comp = rows["composed_system"]
     if comp["n"] != rows["n"] or len(rows["rows"]) != rows["n"]:
@@ -219,8 +409,8 @@ def main() -> int:
         print(f"FAIL  rows lack composed-decision columns: {missing}")
         bad += 1
 
-    # 3. the prose must actually contain the numbers it claims
-    for doc, needle in prose(v):
+    # 5. the prose must actually contain the numbers it claims
+    for doc, needle in needles:
         p = ROOT / doc
         if not p.exists():
             print(f"FAIL  {doc} missing")
@@ -229,7 +419,7 @@ def main() -> int:
             print(f"FAIL  {doc}: expected to contain {needle!r}")
             bad += 1
 
-    # 4. stale literals must be gone from every markdown file
+    # 6. stale literals and regexes must be gone from every markdown file
     for f in markdown_files():
         text = f.read_text()
         for lit, why in BANNED:
@@ -237,8 +427,12 @@ def main() -> int:
                 print(f"FAIL  {f.relative_to(ROOT)}: stale {lit!r} ({why})")
                 bad += 1
 
-    print(f"\n{len(v)} values, {len(prose(v))} prose assertions, {len(BANNED)} banned literals x "
-          f"{len(markdown_files())} files -> {bad} failure(s)")
+    swept = sum(len(numeric_tokens((ROOT / d).read_text())) for d in SWEPT_DOCS
+                if (ROOT / d).exists())
+    print(f"\n{len(v)} values ({len(v) - len(INTERNAL)} quoted, {len(INTERNAL)} internal), "
+          f"{len(needles)} prose assertions, {swept} numeric tokens swept in "
+          f"{'+'.join(SWEPT_DOCS)}, {len(BANNED)} banned literals x {len(markdown_files())} files "
+          f"-> {bad} failure(s)")
     return 1 if bad else 0
 
 

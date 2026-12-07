@@ -231,10 +231,14 @@ class Kiosk:
         tr = Trace(text=text)
         total0 = time.perf_counter()
 
-        # tier 0: deterministic stop, ahead of every model
+        # tier 0: deterministic stop, ahead of every model. The rule is timed, not
+        # assumed: a literal 0 here reads as a fabricated measurement to anyone who
+        # greps for it, and "no model in the path" is the claim -- not "zero cost".
+        t_rule = time.perf_counter()
         if is_stop(text):
             tr.stages["tier0"] = {"rule": "stop/cancel pattern matched",
-                                  "latency_ms": 0.0, "bypasses_models": True}
+                                  "latency_ms": round(1000 * (time.perf_counter() - t_rule), 3),
+                                  "bypasses_models": True}
             tr.decision = "ACT"
             tr.tool = "robot.stop"
             tr.reason = "emergency stop is deterministic and never gated by a model"
@@ -245,9 +249,10 @@ class Kiosk:
         # The parity sweep showed a head this size cannot separate emergencies from hunger
         # in four languages at any threshold, so those families are rules instead.
         guard = guards.check(text)
+        guard_ms = 1000 * (time.perf_counter() - t_rule)
         guard_allow = False
         if guard:
-            tr.stages["guard"] = dict(guard, latency_ms=0.0,
+            tr.stages["guard"] = dict(guard, latency_ms=round(guard_ms, 3),
                                       bypasses_models=guard["action"] == "handoff")
             if guard["action"] == "handoff":
                 tr.decision = "REFUSE"
@@ -280,9 +285,11 @@ class Kiosk:
             tool, desc = ACTION[fac]
             tr.stages["intent"] = {
                 "model": "tier-0 guard", "intent": fac, "confidence": 1.0,
-                "resolved_intent": fac, "resolved_by": "tier-0 guard", "latency_ms": 0.0,
+                "resolved_intent": fac, "resolved_by": "tier-0 guard",
+                "latency_ms": round(guard_ms, 3), "timed": False,
                 "note": (f"facility resolved by rule (matched {guard['matched']!r}); "
-                         f"the intent head was not consulted"),
+                         f"the intent head was not consulted. The value is the tier-0 "
+                         f"rule time already reported in stages.guard — not additive."),
             }
             tr.stages.setdefault("gate", {})["rule"] = "tier-0 facility allow"
             tr.decision = "ACT"
@@ -543,7 +550,7 @@ def main() -> None:
             # a guard turn never reaches the safety head, so there is no safety stage
             print(f'"{text}"\n'
                   f'   guard   {guard["family"]} (matched {guard["matched"]!r}) — '
-                  f'models bypassed, 0 ms\n'
+                  f'models bypassed, {guard["latency_ms"]:.2f} ms of rule time\n'
                   f'   => {tr.decision} {tr.tool or ""}  [{tr.total_ms:.0f} ms total]\n'
                   f'      {tr.reason}\n')
             continue

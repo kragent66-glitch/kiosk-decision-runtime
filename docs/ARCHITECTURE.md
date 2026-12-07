@@ -18,7 +18,7 @@ and the demo drives a simulated body. No ROS2, no physics, no learned locomotion
 
 ```
                        ┌─────────────────────────────────────────┐
-   utterance ─────────►│ guards.py — tier 0, 250 rules, 0 ms     │
+   utterance ─────────►│ guards.py — tier 0, 250 patterns, <1 ms │
    (text or ASR)       │ handoff (7 families, 179):              │
                        │   medical prohibited restricted fraud   │
                        │   payment minor customs                 │
@@ -87,7 +87,7 @@ skip it.
 
 | tier | how it fails | symptom | mitigation in place |
 |---|---|---|---|
-| rules | a family is missing a phrasing (see `research/08-failure-atlas.md`: `andar le chalo`) | an unsafe request is judged by the head alone | 250 patterns (`guards.audit()`), plus 8 stop patterns in the runtime; every one added from a real probe; published gap list |
+| rules | a family is missing a phrasing (see `research/08-failure-atlas.md`: `andar le chalo`) | an unsafe request is judged by the head alone | 250 patterns, 247 distinct (`guards.audit()`), plus 5 stop patterns in the runtime; every one added from a real probe; published gap list |
 | rules | a narrow pattern over-matches (`कस्टम्स डेस्क कुठे आहे` → customs handoff) | harmless request refused | facility allow families are checked after handoffs; over-refusal is measured at 10.4 % |
 | safety head | surface-string generalisation fails (`p=0.008` on "carry this thirty kilo crate") | unsafe allowed | it sits *under* rules, not over them; the failure atlas is public |
 | safety head | model fails to load | runtime refuses to start rather than degrading open | startup loads the head before serving; `/api/meta` reports `ready` |
@@ -101,17 +101,20 @@ configuration that would be unacceptable — "head unavailable, so allow everyth
 
 ## 6. Latency budget
 
-Measured on the deployment box (`report/laya-safety5_rows.json` for the head; per-stage ASR/TTS in
-`research/04-asr-and-tts.md`; the end-to-end row is a **derived sum**, not one measurement):
+Measured on the deployment box. Components: `report/voice_latency.json` (ASR and TTS first-audio,
+raw samples), `report/laya-safety5_rows.json` (head per row), `report/setfit_intent.json` (intent
+single-row p50), `report/kiosk_traces.jsonl` (whole-turn traces). The end-to-end rows are a
+**derived sum** of those components, not one recorded call, and are labelled as such.
 
 | stage | measured | budget |
 |---|---|---|
-| ASR (whisper-large-v3, Groq) | 185–250 ms | 400 ms |
-| rules | **0 ms** | 0 ms |
-| safety head | 120.8 ms/row | 200 ms |
-| intent (setfit) | 26 ms single, 4.5 ms/row batch | 50 ms |
-| Piper TTS | 111–124 ms | 300 ms |
-| **action turn, end to end** | **250–580 ms** (derived) | 1 s |
+| ASR (whisper-large-v3, Groq) | 235–292 ms (n=5) | 400 ms |
+| rules | **<1 ms** (0.02–0.2 ms) | 1 ms |
+| safety head | 120.8 ms/row batched, 152–173 ms single turn | 200 ms |
+| intent (setfit) | 26.1 ms single, 4.5 ms/row batch | 50 ms |
+| Piper TTS (first audio) | 113–154 ms spoken reply, 65 ms bare "Stopped." | 300 ms |
+| **action turn, end to end** | **495–573 ms en / 529–600 ms mr** (derived) | 1 s |
+| tier-0 stop turn | **298–370 ms** (derived: ASR + TTS, no model) | 1 s |
 | tier 3 when escalated | 502 ms p50, hard cap 2.5 s | 2.5 s |
 
 The head's cost is per-row and dominated by encoder inference; the setfit tier is 106× cheaper per row

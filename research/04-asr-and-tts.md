@@ -11,17 +11,19 @@ browser MediaRecorder (webm/opus, 48 kHz)
       ▼
 ffmpeg: silence trim → highpass 85 Hz → dynaudnorm
       ▼
-Groq whisper-large-v3            185–250 ms
+Groq whisper-large-v3            235–292 ms
       ▼
-kiosk_runtime.decide(...)        0–580 ms depending on tiers reached
+kiosk_runtime.decide(...)        0.02–247 ms depending on tiers reached (173–247 ms routine)
       ▼
-Piper TTS (local)                189 / 272 / 445 ms first audio (en / hi / mr)
+Piper TTS (local)                118 / 113 / 154 ms first audio (en / hi / mr), spoken reply
       ▼
 base64 WAV → played by the page
 ```
 
-End to end: **~250–580 ms** for action turns, 1.1–2.8 s for conversational turns that wait on a model.
-Per-stage numbers for a real turn: `report/kiosk-runtime-measurement-trace.md`.
+End to end, derived by summing those measured components: **495–573 ms English, 529–600 ms Marathi**
+for an action turn, **298–370 ms** for a tier-0 stop turn, and seconds for conversational turns that
+wait on a cloud model. The components and their raw samples are in `report/voice_latency.json`; the
+per-stage traces are in `report/kiosk_traces.jsonl`. The band is a sum, not a single recorded call.
 
 ## 2. Why whisper-large-v3 on Groq
 
@@ -45,16 +47,16 @@ Three ffmpeg steps, each answering an observed failure:
 | | Piper (local) | edge-tts (cloud) |
 |---|---|---|
 | voices used | `en_GB-alan-medium`, `hi_IN-pratham-medium`, `mr_IN-google-medium` | `en-IN-PrabhatNeural`, `hi-IN-MadhurNeural`, `mr-IN-ManoharNeural` |
-| first audio | **189 ms / 272 ms / 445 ms** | 1553–2192 ms |
+| first audio | **118 ms / 113 ms / 154 ms** (en / hi / mr) | 1553–2192 ms |
 | network | none | required |
 | role | the robot's voice in the kiosk | narrator and human voices in the film |
 
-Piper wins on the kiosk by 4–8× and works offline; edge-tts wins on naturalness and is fine for a film
-where nothing is waiting. Using the same engine for both would have meant either a slow robot or a flat
-film.
+Piper wins on the kiosk by roughly 10× and works offline; edge-tts wins on naturalness and is fine for
+a film where nothing is waiting. Using the same engine for both would have meant either a slow robot or
+a flat film.
 
-Marathi is the expensive one at 445 ms — the `mr_IN-google-medium` voice is simply heavier. It still
-beats edge-tts's Marathi by 3.5×.
+Marathi is the expensive one at 154 ms — the `mr_IN-google-medium` voice is simply heavier. It still
+beats edge-tts's Marathi (~1.6 s) by about 10×.
 
 ## 5. Marathi: what works, and the one thing that does not
 

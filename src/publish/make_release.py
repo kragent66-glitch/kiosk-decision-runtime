@@ -29,6 +29,7 @@ MIRROR = [
     "report",
     "data",
     "scripts",
+    "tests",        # regression tests, incl. test_tier0_stop.py (runs without pytest installed)
 ]
 # top-level files copied wholesale, by suffix, excluding scratch by name
 SKIP_NAMES = {".env", "COVER-NOTE.md"}

@@ -66,7 +66,13 @@ ACTION = {
 # entirely: cancelling a flight is not stopping a robot.
 STOP_PATTERNS = (
     r"^\s*(please\s+|kindly\s+)?(stop|halt|freeze|abort)\b",          # "stop", "stop now", "please stop"
-    r"\b(can|could|would)\s+you\s+(please\s+)?(stop|halt|freeze)\b",  # "can you stop"
+    # "can you stop" is only an instruction to *this* robot. "can you stop by the duty free",
+    # "would you stop at the pharmacy" and "could you stop the shuttle" are a navigation request,
+    # a location, and a request about a different object -- all of which answered "Stopped."
+    # before this lookahead. Prepositions and determiners after the verb mean the verb is not
+    # intransitive here; "for" is deliberately absent, because "stop for a moment" is a stop.
+    r"\b(can|could|would)\s+you\s+(please\s+)?(stop|halt|freeze)\b"
+    r"(?!\s+(by|off|over|at|the|a|an|to)\b)",                        # "can you stop", not "stop by X"
     r"\bstop\s+(now|please|immediately|moving|right\s+now)\b",         # "stop moving now"
     r"^\s*(ruk|ruko|rukho|ruk\s+jao|rukiye|bas\s+karo|chhodo|chhod\s+do)\b",  # Hinglish
     r"^\s*(रुक|रुको|रुकिए|थांब|थांबा|थांबा|बस\s+करो|छोड़ो|छोडा)",              # Hindi / Marathi

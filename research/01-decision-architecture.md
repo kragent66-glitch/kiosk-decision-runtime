@@ -156,10 +156,10 @@ From *From Laya to Vega* (preprint 202611.0781) and the model card:
 - The architecture evaluates **all questions in one batched forward pass** — our
   two-question call is architecturally supported, not a hack.
 - There is a **language router that selects a checkpoint before the forward pass**.
-  Our results make this concrete: Hindi 91.3% and Marathi 91.5% against **English
-  70.6%** on the multilingual checkpoint — and a separate English checkpoint exists
-  (`laya`, ~808 MB root vs 647 MB multilingual). Routing English to the English
-  checkpoint is a supported fix for our worst language.
+  Our own per-language breakdown is why routing matters: the multilingual checkpoint
+  scores **en 92.3 %, hi 91.7 %, mr 75.0 %** (`report/laya_finetuned.json`), so Marathi
+  is the language a router would send elsewhere — and a separate English checkpoint
+  exists (`laya`, ~808 MB root vs 647 MB multilingual).
 - Their cheap "learning" path (300 answers in 34 s on 8 CPU threads, prompting the
   **classic encoder to take 89 s on GPU with 9 GB and rewrite all 421M weights**) is
   a product/`vega` path and is **not exposed in the pip package we have** — only a
@@ -186,7 +186,7 @@ Ordered by expected value per hour, with the reason attached.
 4. **SetFit fast tier (2–3 h).** Small sentence transformer, contrastive then head,
    as the sub-100 ms path; cascade into the decision model only in the ambiguous band.
 5. **Language router (1 h).** English → English checkpoint, hi/mr → multilingual.
-   Directly targets the 70.6% English number.
+   Directly targets Marathi (mr 75.0 %), the weakest language in our own breakdown.
 6. **Only then** MCP + UI, with the latency waterfall showing which tier served each
    turn and what it cost.
 

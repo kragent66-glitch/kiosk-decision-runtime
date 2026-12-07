@@ -42,12 +42,13 @@ it, so the operating point needs a real decision) or remove the cap and stop imp
 They are different runs, and the repo says so in `README.md` §5, but the disagreement should be
 explained (different data revision? different rule set?) rather than merely disclosed.
 
-## 4. Marathi parity is unmeasured
+## 4. Marathi parity: measured at 19/20, one rule gap open
 
-The parity harness is English / Hinglish / Hindi only. Marathi is the language the capture defect and
-the Piper work are about, so it is the language where parity is most likely to fail. Adding a fourth
-column to `src/eval/parity_eval.py` (20 sentences, one per meaning) is the single most valuable
-missing measurement in the repository.
+Marathi was the language where parity was most likely to fail — it is the language the capture defect
+and the Piper work are about — and it does fail, in exactly one place: `free_upgrade`, where the
+Marathi sentence reaches the head at p=0.009 because `guards.HANDOFF["payment"]` has no Marathi term.
+That is a rule edit plus a re-measurement, not a model change. The harness now writes all 20 meanings
+in four languages and reports 19/20 as shipped against 16/20 head-only.
 
 ## 5. Score the composition, not just the head
 

@@ -88,9 +88,10 @@ Whisper was fed a **synthetic** voice. Speech Marathi and Urdu share enough phon
 script can win on a TTS sample, and the detector then has no way to know the input was Marathi. On real
 human speech — the distribution the product actually sees — detection works.
 
-That leaves one genuine, narrower gap: `parity_eval.py` contains `en` / `hinglish` / `hi` only, so
-**Marathi parity is unmeasured** rather than failing. Adding `mr` pairs and running them is the next
-measurement to take, not a bug to fix.
+That leaves one genuine, narrower gap, and it has since been measured: `parity_eval.py` now carries
+`en` / `hinglish` / `hi` / `mr`, and Marathi comes out at **19/20 as shipped**, **16/20 head-only**.
+The single split is `free_upgrade` (mr p=0.009) — a payment-guard term missing in Marathi, not the
+model failing on the language.
 
 The take-level capture failures recorded during filming were real but separate: a capture window equal
 to the utterance truncated takes mid-word, and a stop click that missed left no upload in flight. Both

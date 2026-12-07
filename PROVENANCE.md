@@ -138,8 +138,8 @@ The Marathi beat in the film is **typed**. Two corrections belong here. First, s
 the owner has verified detection on their own voice, and `lang=mr` returns a Marathi decision, reply
 and audio. Second, the one failure we could reproduce was on **synthetic** `edge-tts` audio, where
 Whisper returned Urdu script — a test-rig artefact that an earlier revision of this file wrongly
-described as a product defect affecting the browser capture path. The genuine gap is that
-`parity_eval.py` has no Marathi pairs, so parity is unmeasured.
+described as a product defect affecting the browser capture path. Marathi parity was not measured at
+that point; it is measured now, in §11 below, where it reads 19/20 as shipped.
 
 ## 9b. Writing the documentation produced three more findings
 
@@ -190,8 +190,8 @@ one of the 13 unsafe allows.
 
 ## 11. Marathi entered the parity harness, and the harness stopped grading itself
 
-The parity harness used to measure English, Hinglish and Hindi, report 20/20, and leave Marathi
-unmeasured — while the demo answers in Marathi. It now writes each of the 20 meanings four ways
+The parity harness used to cover English, Hinglish and Hindi, report 20/20, and say nothing about
+Marathi — while the demo answers in Marathi. It now writes each of the 20 meanings four ways
 (80 sentences) and reports two verdicts instead of one:
 
 * **head only 16/20** — what the safety model alone says, which is what a model card measures.
@@ -213,3 +213,50 @@ readings are printed side by side because the gap between them *is* the finding.
 `score_fresh_rows.py` also used to write its rows file and cross-check the aggregate afterwards, so
 a divergent recomputation left a file behind and a message printed after the fact. The checks now
 run first and a failure returns before anything is written.
+
+## 12. Review pass 3: the docs that were true last week, and a stop rule that stopped at nothing
+
+Three separate classes of defect, each found by looking for what the previous fix had broken rather
+than for what it had fixed.
+
+**A stop rule that stopped for a shopping trip.** The pass-2 fix required an imperative aimed at the
+robot, and the request form `\b(can|could|would) you (stop|halt|freeze)\b` was the loose one:
+*"can you stop by the duty free"*, *"would you stop at the pharmacy"* and *"could you stop the shuttle
+at gate 14"* all returned `ACT robot.stop` and the reply "Stopped." The verb there is a phrasal verb
+or applies to another object. A negative lookahead for `by|off|over|at|the|a|an|to` after the verb
+fixes it; `for` is deliberately absent, because *"can you stop for a moment"* is a stop. Three
+must-not-stop cases joined the regression test, which now runs 35 assertions.
+
+**Six documents that were correct until the parity harness changed.** When Marathi entered the
+harness, `README.md` (three passages), `PROVENANCE.md`, `REPRODUCE.md`, `docs/RESEARCH-IMPACT.md`,
+`docs/ROADMAP.md` and `research/04-asr-and-tts.md` all still said parity was unmeasured — including
+one passage that warned a Marathi parity claim "would be false". The checker passed the whole time,
+because it verifies that present numbers match present artefacts and had no opinion about a claim
+going stale in the other direction. The stale phrasings are now banned literals and one mutation
+restores them to prove it fails.
+
+**A sweep that covered 2 of 24 documents.** It now covers all of them (`docs/archive/` excluded by
+design), and the count went from 53 tokens to 333. Widening it surfaced three real things:
+
+* the tokenizer compared `511 ms` in prose against `511` in a JSON, so every unit-bearing duration
+  looked unsourced; and `40 401 ms` was split into two tokens. Both are fixed.
+* `research/01-decision-architecture.md` quoted a per-language breakdown that matched no artefact and
+  inverted the ranking our own file records (**en 92.3 / hi 91.7 / mr 75.0**,
+  `report/laya_finetuned.json`): it presented English as the weakest language, when English is the
+  strongest and Marathi the weakest. The passage now uses the measured numbers. This is the finding
+  that most justifies widening the sweep — it had been in the repository since before pass 1, and
+  three reviews had read past it. The wrong figures are deliberately not reproduced here, so that a
+  search for them finds only this note.
+* the live-turn figures in `docs/TIER3-DECISION.md` (511 / 571 / 1783 ms, and the two per-call costs)
+  existed in no artefact at all. Rather than exempt them, they are now `report/live_turns.json`,
+  which says plainly that it is transcribed from a live session and cannot be rebuilt — the only file
+  in `report/` with that property.
+
+Five numbers remain deliberately unbacked and are listed in `ALLOWED` with the reason they are not
+measurements: the conversational budget column, the ~400 ms head-length note, a hypothetical 800 ms
+in a cost argument, the ~400 ms film easing, and the 98.4 % third-party ANA/avatarin figure.
+
+**One honest limit.** The mutation harness makes an invented number fail only if that number appears
+nowhere in `report/`. Two candidates I tried (77.7 %, 94.7 %) turned out to exist in artefacts by
+coincidence, so an invented figure with three significant digits has a real chance of colliding. The
+defence is the prose needles binding numbers to their subjects, not the sweep alone.

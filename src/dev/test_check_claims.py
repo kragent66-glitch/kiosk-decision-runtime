@@ -66,6 +66,17 @@ def main() -> int:
                                                            '"test_recall_pct": 60.0')]),
             ("a resurrected 226 guard count", [("README.md", "**250 tier-0 guard patterns",
                                                 "**226 guards, 250 tier-0 guard patterns")]),
+            ("a resurrected stale Marathi claim",
+             [("README.md", "Marathi parity is measured, and it is the weakest of the four.",
+               "Marathi parity is unmeasured. It is not in the harness.")]),
+            ("the composed triple relabelled as a calibration result",
+             [("README.md", "all 160 rows (dev + test) | accuracy",
+               "on the calibration split accuracy")]),
+            # pass 3: the numeric sweep grew from two documents to all 24, so a fabricated figure in a
+            # research note -- the gap the reviewer measured -- is now catchable
+            ("an invented figure in a research note",
+             [("research/08-failure-atlas.md", "# 08 · Failure atlas: the twenty rows that still go wrong",
+               "123.4 % of refusals\n\n# 08 · Failure atlas: the twenty rows that still go wrong")]),
             ("an invented 99.4 %", [("README.md", "**83.3 %**, not the head's",
                                      "**99.4 %**, not the head's")]),
         ]

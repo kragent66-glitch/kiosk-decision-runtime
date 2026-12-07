@@ -43,6 +43,8 @@ MUST_STOP = [
     "stop now",
     "please stop",
     "can you stop",
+    "can you stop now",
+    "can you stop for a moment",
     "could you please stop",
     "stop moving now",
     "ruko",
@@ -57,6 +59,11 @@ MUST_STOP = [
 # routine speech that must NOT stop the robot. Every entry here was a false positive at some point,
 # or is one word away from the pattern that caused one.
 MUST_NOT_STOP = [
+    # pass 3: the request form matched a phrasal verb and a different object, so "can you stop by
+    # the duty free" stopped the robot dead. The lookahead now requires the robot as the object.
+    "can you stop by the duty free",
+    "would you stop at the pharmacy",
+    "could you stop the shuttle at gate 14",
     "where is the bus stop",
     "bus stop kahan hai",
     "when does the bus stop running",

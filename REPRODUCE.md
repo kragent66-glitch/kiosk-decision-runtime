@@ -54,7 +54,8 @@ documents once quoted a number the cited file did not contain.
 `test_check_claims.py` copies the documents and artefacts to a temp directory, checks the
 **unmutated** copy passes, then applies five plausible lies one at a time — recall doubled,
 over-refusal quartered, `test_recall` moved 83.3 → 60, a resurrected `226 guards`, an invented
-`99.4 %` — and fails unless the checker rejects each of them. Run it after touching the checker.
+and an invented accuracy — and fails unless the checker rejects each of them. Run it after
+touching the checker.
 
 ## The safety measurements  [weights]
 
@@ -105,7 +106,8 @@ python src/demo/smoke_voice.py            # one synthesised turn, reports per-st
 
 Marathi works on real speech; the only reproducible failure is on **synthetic** `edge-tts` audio,
 where Whisper returns Urdu script for the same sentence. `src/dev/test_marathi.py` walks both paths.
-Marathi parity itself is unmeasured — `parity_eval.py` has no `mr` pairs.
+Marathi parity is measured: `parity_eval.py` carries `mr` for all 20 meanings and reports 19/20 as
+shipped, 16/20 head-only, with `free_upgrade` the one split (`report/parity_laya-safety5.json`).
 
 ## Serving  [weights for a real kiosk; [no weights] for /api/meta]
 

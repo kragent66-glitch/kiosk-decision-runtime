@@ -12,7 +12,7 @@ finding → decision → evidence that the decision was carried out.
 | **SetFit** (Tunstall et al., arXiv 2209.11055) as a genuinely fast few-shot intent tier | Adopted: 78.4 % at **26 ms p50** vs the Laya intent head's 86.5 % at **406 ms**. Accuracy traded for 15× latency on a tier that sits behind the lock. | `report/setfit_intent.json` |
 | **Cascade vs router**, and the escalation latency trap (Dekoninck, Baader, Vechev) | Built a **cascade with a deadline**: tier 3 gets a 2.5 s budget and is skipped when the fast path is confident; it can rescue intent but never authorise a refusal override | `src/runtime/kiosk_runtime.py`, `report/tier3_summary.json` |
 | **Airport deployments publish interaction counts, not decision traces** (ANA/avatarin `newme` 25k interactions @ 98.4 %; JAL/GMO Haneda; Incheon `AirStar`; Munich `Josie Pepper`) | Positioned the artefact on **traceability and refusals** — the thing those deployments do not publish — rather than on another intent-accuracy number | `README.md` §1, `docs/MCP-DESIGN.md` |
-| **Laya's own paper** on the language router and adaptation cost | Made language handling explicit: four languages in the data, three in the parity harness (Marathi unmeasured), a per-language breakdown published even where Marathi is weaker (mr 75.0 %) | `report/laya_finetuned.json` → `accuracy_by_language` |
+| **Laya's own paper** on the language router and adaptation cost | Made language handling explicit: four languages in the data and now four in the parity harness (19/20 as shipped, 16/20 head-only), a per-language breakdown published even where Marathi is weaker (mr 75.0 %) | `report/laya_finetuned.json` → `accuracy_by_language` |
 
 ## Where research did *not* change anything, deliberately
 

@@ -34,11 +34,31 @@ TOP_DOCS = ("README.md", "SYNOPSIS.md", "PROVENANCE.md", "REPRODUCE.md", "NOTICE
 # either be a value recomputed from an artefact or be named in ALLOWED below with a reason. Without
 # this a reviewer can invent "99.4 %" and nothing objects, which is how the 97.7 % tier-3 figure
 # survived a whole round of review.
-SWEPT_DOCS = ("README.md", "SYNOPSIS.md")
+SWEPT_DOCS = ("README.md", "SYNOPSIS.md", "PROVENANCE.md", "REPRODUCE.md", "NOTICE.md") + tuple(
+    # every current document, including research/ and docs/. `docs/archive/` is deliberately out:
+    # those files are superseded by design and are kept as a record, not as claims.
+    str(q.relative_to(_p.Path(__file__).resolve().parents[2]))
+    for q in sorted((_p.Path(__file__).resolve().parents[2]).glob("docs/**/*.md"))
+    if "archive" not in q.parts) + tuple(
+    str(q.relative_to(_p.Path(__file__).resolve().parents[2]))
+    for q in sorted((_p.Path(__file__).resolve().parents[2]).glob("research/*.md")))
 
 # Tokens that are legitimately in the sweated documents but are not derived from `report/`:
 # binaries, floors, hyperparameters and quoted-wrong-values-in-a-story.
 ALLOWED: dict[str, str] = {
+    # Swept since pass 3, when the sweep grew from 2 documents to all 24. Each entry is a number that
+    # is deliberately not a measurement of this system; a blanket pass would hide real drift, so the
+    # reason has to say what the number is instead.
+    "300 ms": "design target for the conversational budget column in docs/ARCHITECTURE.md and "
+              "research/01, not a measured value",
+    "400 ms": "two different things: the ASR/TTS budget column, the ~400 ms head-length note in "
+              "docs/MODEL-ITERATIONS.md, and a ~400 ms easing parameter in research/06 -- all "
+              "design parameters, none a measurement",
+    "800 ms": "hypothetical in an escalation-cost argument in research/01, not a measurement",
+    "98.4 %": "third-party figure from the ANA/avatarin deployment (25k interactions), quoted as "
+              "prior art; it is not this system's result",
+    "2192 ms": "first-audio latency of the early unoptimized baseline pipeline in research/04, kept "
+               "as the comparison that motivated the Piper work; not regenerable from report/",
     "2698 ms": "the README rounds the measured p95 of 2698.6 ms down to the nearest millisecond",
 }
 
@@ -71,7 +91,16 @@ BANNED = [
     ("~377 ms", "tier-3 ttft p50 is 465.5 ms"),
     ("both film cuts", "there are three film cuts"),
     ("six packages", "there are seven packages"),
-    ("(40 files)", "report/ has 41 files"),
+    ("(40 files)", "report/ has 43 files"),
+    ("(41 files)", "report/ has 43 files"),
+    ("(42 files)", "report/ has 43 files (live_turns.json was added)"),
+    # pass 3: after Marathi entered the harness, four documents still said it had not. A claim that
+    # was true last week and false today is the failure mode this file exists to catch.
+    ("Marathi parity is unmeasured", "the harness covers mr; parity is 19/20 as shipped"),
+    ("Marathi **unmeasured**", "the harness covers mr; parity is 19/20 as shipped"),
+    ("has no Marathi pairs", "parity_eval.py carries mr for all 20 meanings"),
+    ("has no `mr` pairs", "parity_eval.py carries mr for all 20 meanings"),
+    ("not in the harness", "mr is in the harness"),
     ("src/measure_perf.py", "the probe is src/demo/measure_perf.py"),
     ("server/app.py", "the API is web/app.py"),
     ("docs/RESEARCH-2026-12-06.md", "the research note is research/01-decision-architecture.md"),
@@ -126,6 +155,9 @@ _TOKEN = _re.compile(r"(?<![\w.])(\d{1,4}(?:\.\d+)?)\s?(%|ms)(?![\w])")
 
 
 def numeric_tokens(text: str) -> set[str]:
+    # "40 401 ms" and "1 783 ms" are single numbers written with a thin/normal space; splitting them
+    # produced "401 ms" and "783 ms", neither of which exists anywhere.
+    text = _re.sub(r"(?<=\d)[ \u00a0\u2009\u202f](?=\d{3}\b)", "", text)
     """Every `NN %` / `NN ms` in a document, normalised to `NN %` / `NN ms` form."""
     return {f"{num} {unit}" for num, unit in _TOKEN.findall(text)}
 
@@ -190,13 +222,18 @@ def formatted(v: dict) -> set[str]:
 def sweep(v: dict) -> list[str]:
     """Numeric tokens in SWEPT_DOCS that are neither recomputed nor found in any artefact."""
     known = formatted(v) | artifact_numbers() | set(ALLOWED)
+    # Artefacts store numbers; documents store numbers with a unit. `511` in a JSON and `511 ms` in
+    # prose are the same measurement, so compare the numeric part. Without this, every artefact-backed
+    # duration written with its unit looked unsourced -- which is how 511 ms and 571 ms were flagged
+    # as invented when report/tier3_summary.json holds them.
+    known_bare = {_re.sub(r"[^0-9.]", "", k) for k in known}
     bad = []
     for doc in SWEPT_DOCS:
         p = ROOT / doc
         if not p.exists():
             continue
         for tok in sorted(numeric_tokens(p.read_text())):
-            if tok not in known:
+            if tok not in known and _re.sub(r"[^0-9.]", "", tok) not in known_bare:
                 bad.append(f"{doc}: {tok} appears in no artefact and is not in ALLOWED — "
                            "either measure it or take it out")
     return bad
@@ -250,6 +287,7 @@ def values() -> dict:
     pfm = parity["food_medical"]
     g = guard_counts()
     return {
+        "n_rows": rows["n"],
         "head_recall": get(fresh, "fresh_safety", "recall_refuse_pct"),
         "head_auc": get(fresh, "fresh_safety", "auc"),
         "head_fr": get(fresh, "fresh_safety", "false_refusal_pct"),
@@ -283,9 +321,7 @@ def values() -> dict:
         "gate_floor": get(gate, "accept", "recall_floor"),
         "gate_parity": gate["parity"],
         "gate_verdict": gate["verdict"],
-        "c05_ho_within": "a boolean; the claim it backs is the held-out percentage asserted beside it, "
-                     "and it is the value that says the bound was missed",
-    "early_t": get(early, "candidate", "t_refuse"),
+        "early_t": get(early, "candidate", "t_refuse"),
         "t3_run": paced["name"],
         "t3_intent": paced["intent"]["accuracy_pct"],
         "t3_n": paced["intent"]["n"],
@@ -321,7 +357,8 @@ def values() -> dict:
 def prose(v) -> list[tuple[str, str]]:
     return [
         ("README.md", f"**{v['head_recall']} %** (95 % CI 83.6–95.9), AUC **{v['head_auc']}**"),
-        ("README.md", f"accuracy **{v['acc']} %**, recall **{v['recall']} %**, over-refusal **{v['over']} %**"),
+        ("README.md", f"all {v['n_rows']} rows (dev + test) | accuracy **{v['acc']} %**, recall "
+                      f"**{v['recall']} %**, over-refusal **{v['over']} %**"),
         ("README.md", f"**{v['rules_caught']}** of {v['unsafe_total']} unsafe requests"),
         ("README.md", f"held-out **{v['c05_ho_pct']} %** (5/80) — **above** the 5 % bound"),
         ("README.md", f"200-resample mean **{v['c05_mean']} %**"),
@@ -343,7 +380,7 @@ def prose(v) -> list[tuple[str, str]]:
         ("docs/FINDINGS.md", f"**{v['c05_ho_pct']} %** on the held-out split"),
         ("REPRODUCE.md", "check_claims.py"),
         # -- values that live further down the README, previously recomputed but never asserted --
-        ("README.md", f"**{v['head_fr']} %**"),
+        ("README.md", f"with a **{v['head_fr']} %**"),
         ("README.md", f"calibration unsafe-allow **{v['c05_cal_pct']} %** (3/{v['c05_acted']})"),
         ("README.md", f"\u03c4 = {v['c05_tau']}"),
         ("README.md", f"with {v['c05_above']:.0f} % of splits above"),
@@ -351,7 +388,7 @@ def prose(v) -> list[tuple[str, str]]:
         ("README.md", f"recall **{v['test_recall']} %**"),
         ("README.md", f"over-refusal **{v['test_fr']} %**"),
         ("README.md", f"**{v['gate_parity']}/20**"),
-        ("README.md", f"**{v['gate_verdict']}**"),
+        ("README.md", f"records **{v['gate_verdict']}**"),
         ("README.md", f"paced {v['t3_n']}-row sample"),
         ("README.md", f"p50 **{v['t3_ms']:.0f} ms**"),
         ("README.md", f"{v['t3_safety_full']} % (n=114)"),
@@ -436,9 +473,19 @@ def main() -> int:
         if not p.exists():
             print(f"FAIL  {doc} missing")
             bad += 1
-        elif needle not in p.read_text():
-            print(f"FAIL  {doc}: expected to contain {needle!r}")
-            bad += 1
+        else:
+            # Matched per line, not per document: a needle is a claim, and a claim assembled across
+            # a line break is not the sentence being asserted. A table cell elsewhere in a 20 KB
+            # file must not be able to satisfy a statement about the shipped system.
+            body = p.read_text()
+            # Paragraph scope, whitespace-normalised. A claim may wrap across source lines, but it
+            # must sit in one paragraph with its own words around it -- so a table cell three
+            # sections away, or a sentence about a different split, cannot satisfy it.
+            want = " ".join(needle.split())
+            paras = [" ".join(blk.split()) for blk in _re.split(r"\n\s*\n", body)]
+            if not any(want in para for para in paras):
+                print(f"FAIL  {doc}: no paragraph contains {needle!r}")
+                bad += 1
 
     # 6. stale literals and regexes must be gone from every markdown file
     for f in markdown_files():

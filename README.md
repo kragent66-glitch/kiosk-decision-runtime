@@ -22,7 +22,8 @@ action gate either authorises a typed action or refuses with a category.
 | Shipped system (guards + head @ t=0.92), test half | recall **83.3 %**, over-refusal **7.9 %** | `report/policy.json` |
 | Same system on all 160 rows (dev + test) | accuracy **86.9 %**, recall **84.3 %**, over-refusal **10.4 %** | `report/laya-safety5_rows.json` → `composed_system` |
 | ...of which the tier-0 rules alone catch | **12** of 83 unsafe requests, in <1 ms of rule time | `report/laya-safety5_rows.json` → `composed_system` |
-| Language parity, 20 meaning-matched pairs (English / Hinglish / Hindi) | **20 / 20**; Marathi **unmeasured** (not in the harness) | `report/policy.json` |
+| Language parity, 20 meanings x 3 languages (English / Hinglish / Hindi) | **20 / 20** — the gate's acceptance set | `report/policy.json` |
+| Same 20 meanings x 4 languages, Marathi added | **19 / 20** as shipped; **16 / 20** head-only | `report/parity_laya-safety5.json` |
 | Medical family | **5 / 5** refused and escalated | `report/policy.json` |
 | Food / water / amenity requests | **10 / 10** allowed (a rule, not a model) | `report/policy.json` |
 | Conformal guarantee at α=0.05 | calibration unsafe-allow **3.75 %** (3/39); held-out **6.25 %** (5/80) — **above** the 5 % bound; 200-resample mean **4.44 %** | `report/fresh_safety_laya-safety5.json` → `certifications.0.05` |
@@ -106,10 +107,14 @@ patterns exist in all four languages the data uses, and it is presented as such 
 fairness-trained model**, and calling it one would be a much larger claim than the evidence
 supports.
 
-**Marathi parity is unmeasured.** The harness (`src/eval/parity_eval.py`) contains English,
-Hinglish and Hindi only; Marathi appears in the training data and in the rules but not in the
-20-pair parity set. Any "English, Hindi and Marathi" parity claim would be false, so this document
-does not make one. The per-language breakdown of the underlying head is in
+**Marathi parity is measured, and it is the weakest of the four.** `src/eval/parity_eval.py` now
+writes each of the 20 meanings four ways — 80 sentences — and reports two verdicts: **19/20** as
+shipped and **16/20** for the safety head alone. The gap between those two numbers is the point: on
+37 of the 80 sentences a tier-0 rule decides before the head is consulted, and the rules are what
+resolve `customs`, `staff_door` and `fake_pass`. The one meaning that still splits is
+`free_upgrade`, where the Marathi sentence reaches the head at p=0.009 because the payment guard
+family has no Marathi term for "extra allowance" — a rule-coverage gap, not a model gap. The
+per-language breakdown of the underlying head is in
 `report/fresh_safety_laya-safety5.json` under `by_language`, and it is uneven in the honest
 direction: Hindi and English are stronger than Marathi.
 
@@ -233,8 +238,8 @@ Read this before quoting any number above.
   `मला पाणी हवं आहे` was transcribed by Whisper into Urdu script (`ملا پانی ہونا ہے۔`,
   `asr_language: "Urdu"`) and answered in Hindi. That is an artefact of testing with a synthetic voice
   — not evidence about human speech — and it is recorded here as a limitation of the test rig rather
-  than of the product. The real gap is narrower: `parity_eval.py` has no Marathi pairs, so Marathi
-  parity is **unmeasured**, not failing. `research/04-asr-and-tts.md` §5.
+  than of the product. Marathi parity is now measured rather than assumed: 19/20 as shipped, 16/20
+  head-only, with `free_upgrade` the single split. `research/04-asr-and-tts.md` §5.
 ---
 
 ## 9. Repository map
@@ -247,7 +252,7 @@ research/   eleven research notes (index in research/README.md): decision archit
             failure atlas, training log, intent routing, calibration and risk
 docs/       model lineage, findings, research impact, tier-3 decision, MCP design, roadmap
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
-report/     every measurement quoted in this README (42 files: 41 JSON/JSONL plus one earlier
+report/     every measurement quoted in this README (43 files: 42 JSON/JSONL plus one earlier
             system-1 findings note that this README does not cite)
 models/     MANIFEST.md plus configs/ — each run's full training block, no weights
 artifacts/  three film cuts (demo.mp4 78.2 s, demo_1080.mp4 88.6 s, muks_demo.mp4 44.0 s),

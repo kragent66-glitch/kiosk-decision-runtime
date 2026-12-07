@@ -1,7 +1,7 @@
 {
  "checkpoint": "laya-safety5",
  "n": 160,
- "latency_ms_per_row": 120.8,
+ "latency_ms_per_row": 121.8,
  "t_refuse": 0.92,
  "composed_system": {
   "accuracy_pct": 86.9,

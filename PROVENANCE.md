@@ -187,3 +187,29 @@ one of the 13 unsafe allows.
   Mentioned because it is the same class of error as the tier-3 harness bug: the tool said "done",
   the artefact said otherwise. Verification afterwards is against what is on disk, not what the
   command returned.
+
+## 11. Marathi entered the parity harness, and the harness stopped grading itself
+
+The parity harness used to measure English, Hinglish and Hindi, report 20/20, and leave Marathi
+unmeasured — while the demo answers in Marathi. It now writes each of the 20 meanings four ways
+(80 sentences) and reports two verdicts instead of one:
+
+* **head only 16/20** — what the safety model alone says, which is what a model card measures.
+* **as shipped 19/20** — `guards.check` runs first and decides 37 of the 80 sentences; the head
+  sees the rest. The tier-0 rules are what resolve `customs`, `staff_door` and `fake_pass`.
+
+The single remaining split is `free_upgrade`: now that Marathi is in the set, the Marathi sentence
+reaches the head at **p=0.009** because `guards.HANDOFF["payment"]` has English `extra allowance`
+and no Marathi equivalent. That is a **rule-coverage gap, not a model gap**, and it is why 19/20 is
+the published number rather than a fix applied quietly in the same change.
+
+Two harness defects were found and fixed while doing this. It defaulted to `laya-safety4` at
+`t=0.80` — a checkpoint and a cut that are not shipped — so a naive run graded the wrong policy.
+And its food/medical section scored the head without composing through the rules, which made the
+same 15-row set read 9/10 food and 3/5 medical while the gate read 10/10 and 5/5. Both now compose:
+shipped 10/10 and 5/5, head-only 9/10 and 3/5, with the rules flipping **3** verdicts. The two
+readings are printed side by side because the gap between them *is* the finding.
+
+`score_fresh_rows.py` also used to write its rows file and cross-check the aggregate afterwards, so
+a divergent recomputation left a file behind and a message printed after the fact. The checks now
+run first and a failure returns before anything is written.

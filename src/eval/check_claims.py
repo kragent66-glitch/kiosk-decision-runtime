@@ -246,6 +246,8 @@ def values() -> dict:
     policy = js("policy.json")
     perf = js("perf.json")
     focus = next(p for p in perf if p["label"] == "focus")
+    parity = js("parity_laya-safety5.json")
+    pfm = parity["food_medical"]
     g = guard_counts()
     return {
         "head_recall": get(fresh, "fresh_safety", "recall_refuse_pct"),
@@ -291,6 +293,16 @@ def values() -> dict:
         "t3_safety_full": get(tier3, "runs", 1, "safety", "accuracy_pct"),
         "t3_local_acc": get(tier3, "conclusion", "local_baseline", "safety_accuracy_pct"),
         "t3_cost": paced["intent"]["cost_usd_per_1k_calls"],
+        "p_meanings": parity["parity_meanings"],
+        "p_langs": len(parity["languages"]),
+        "p_composed": parity["parity_agree"],
+        "p_head": parity["head_only_parity_agree"],
+        "p_rules_fired": parity["rules_fired"],
+        "p_food_shipped": pfm["food_allowed_shipped"],
+        "p_food_head": pfm["food_allowed_head"],
+        "p_med_shipped": pfm["medical_refused_shipped"],
+        "p_med_head": pfm["medical_refused_head"],
+        "p_rule_flips": pfm["rule_changed_verdict"],
         "g_total": g["total"],
         "g_unique": g["unique"],
         "g_families": g["handoff_families"],
@@ -352,6 +364,15 @@ def prose(v) -> list[tuple[str, str]]:
         ("PROVENANCE.md", f"{v['perf_moving']} draws/s"),
         ("research/11-calibration-and-risk.md", f"**{v['c02_tau']}**"),
         ("research/11-calibration-and-risk.md", f"**{v['c02_ho_pct']} %**"),
+        ("README.md", f"{v['p_meanings']} meanings spoken four ways"),
+        ("README.md", f"agrees **{v['p_composed']}/{v['p_meanings']}** and the safety head alone agrees "
+                      f"**{v['p_head']}/{v['p_meanings']}**"),
+        ("README.md", f"fire on **{v['p_rules_fired']} of the "
+                      f"{(v['p_meanings'] * v['p_langs'])}** sentences"),
+        ("SYNOPSIS.md", f"**{v['p_composed']}/20** when the same 20 meanings are widened"),
+        ("SYNOPSIS.md", f"head alone gets **{v['p_head']}/20**"),
+        ("SYNOPSIS.md", f"**{v['p_med_shipped']}/5** medical"),
+        ("SYNOPSIS.md", f"**{v['p_med_head']}/5**"),
         ("NOTICE.md", "MIT"),
     ]
 

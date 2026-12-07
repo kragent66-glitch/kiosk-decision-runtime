@@ -189,7 +189,7 @@ component is stored with its raw samples in `report/voice_latency.json`, and the
 their sum: **495–573 ms English, 529–600 ms Marathi** for an action turn, 298–370 ms for a tier-0
 stop turn. It is a derived figure, not one end-to-end recording, and the file says so. Conversational
 turns add a cloud model call — 1071 ms p50 / 2698 ms p95 in `report/llm_latency.json` — so they land
-in the seconds. The head's per-row cost is 120.8 ms in `report/laya-safety5_rows.json`, and the
+in the seconds. The head's per-row cost is 121.8 ms in `report/laya-safety5_rows.json`, and the
 refusal path, where the tier-0 rule answers in **<1 ms** and no model is loaded, is visible in the
 same trace shape.
 
@@ -214,7 +214,15 @@ Read this before quoting any number above.
   moves test-half recall by **1.2 points** (1/83).
 * **Not a deployed robot.** There is no hardware in the loop. Actions are typed (`robot.navigate_to`,
   `robot.stop`, `robot.escalate_to_human`) and the demo drives a simulator.
-* **Not a fairness result.** Parity 20/20 comes substantially from rules (see §3).
+* **Not a fairness result.** The gate's parity is 20/20 across English / Hinglish / Hindi, and
+  most of it comes from rules rather than the model. When the harness is widened to a fourth
+  language the number moves: on 20 meanings spoken four ways (**80 sentences**) the shipped
+  system agrees **19/20** and the safety head alone agrees **16/20** — the rules are what
+  resolve `customs`, `staff_door` and `fake_pass`, and they fire on **37 of the 80** sentences.
+  The single remaining split is
+  `free_upgrade`, where the Marathi sentence reaches the head at **p=0.009** because the
+  payment guard family has no Marathi term for "extra allowance". That is a rule-coverage
+  gap, not a model gap, and it is the honest reason not to call this fairness.
 * **Not a VLA, ROS2 or Isaac/Sim system.** No simulation framework was used, no depth, no policy
   learning for motion.
 * **Not a claim about robotics experience.** This is a decision-runtime project measured on a CPU
@@ -239,7 +247,7 @@ research/   eleven research notes (index in research/README.md): decision archit
             failure atlas, training log, intent routing, calibration and risk
 docs/       model lineage, findings, research impact, tier-3 decision, MCP design, roadmap
 data/       training and eval sets: 865 safety rows, 104 intents, 130 fresh intent rows
-report/     every measurement quoted in this README (41 files: 40 JSON/JSONL plus one earlier
+report/     every measurement quoted in this README (42 files: 41 JSON/JSONL plus one earlier
             system-1 findings note that this README does not cite)
 models/     MANIFEST.md plus configs/ — each run's full training block, no weights
 artifacts/  three film cuts (demo.mp4 78.2 s, demo_1080.mp4 88.6 s, muks_demo.mp4 44.0 s),

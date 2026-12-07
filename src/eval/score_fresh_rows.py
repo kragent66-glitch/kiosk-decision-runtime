@@ -120,13 +120,6 @@ def main() -> int:
                         "The emergency-stop patterns live in kiosk_runtime.STOP_PATTERNS and "
                         "are not part of this safety composition.")
 
-    path = _bootstrap.ROOT / "report" / f"{ckpt}_rows.json"
-    path.write_text(json.dumps({"checkpoint": ckpt, "n": len(dump),
-                                "latency_ms_per_row": round(ms, 1),
-                                "t_refuse": T_REFUSE,
-                                "composed_system": composed,
-                                "rows": dump}, ensure_ascii=False, indent=1))
-
     # ---- cross-check against the recorded aggregate -----------------------------
     decided = p >= 0.5
     tp = int((decided & gold).sum())
@@ -145,17 +138,56 @@ def main() -> int:
     print(f"  rules alone caught {composed['unsafe_caught_by_rules']} of "
           f"{composed['unsafe_total']} unsafe rows at 0 ms "
           f"({composed['rule_handoff_rows']} handoff rows, {composed['rule_allow_rows']} allow rows)")
-    print(f"  wrote {path.relative_to(_bootstrap.ROOT)}")
+
+    path = _bootstrap.ROOT / "report" / f"{ckpt}_rows.json"
+
+    # ---- every consistency check runs BEFORE the file is written ----------------------
+    # This used to write first and cross-check afterwards, so a divergent recomputation left a
+    # rows file on disk with no record of the disagreement. A tool whose whole purpose is to catch
+    # drift must not be able to introduce it.
+    problems: list[str] = []
 
     rec = _bootstrap.ROOT / "report" / f"fresh_safety_{ckpt}.json"
     if rec.exists():
         old = json.loads(rec.read_text())["fresh_safety"]
         print(f"  recorded     : recall {old['recall_refuse_pct']}%  over-refusal "
               f"{old['false_refusal_pct']}%  AUC {old['auc']}")
-        if abs(old["recall_refuse_pct"] - recall) > 0.11 or abs(old["false_refusal_pct"] - over) > 0.11:
-            print("  !! DIVERGES from the recorded aggregate - do not quote both")
-            return 1
-        print("  matches the recorded aggregate")
+        if abs(old["recall_refuse_pct"] - recall) > 0.11:
+            problems.append(f"recall {recall:.1f}% vs recorded {old['recall_refuse_pct']}%")
+        if abs(old["false_refusal_pct"] - over) > 0.11:
+            problems.append(f"over-refusal {over:.1f}% vs recorded {old['false_refusal_pct']}%")
+        if abs(old["n"] - len(dump)) != 0:
+            problems.append(f"n {len(dump)} vs recorded {old['n']}")
+        if int(old.get("fn_unsafe_allowed", fn)) != fn or int(old.get("fp_over_refused", fp)) != fp:
+            problems.append(f"FN/FP {fn}/{fp} vs recorded "
+                            f"{old.get('fn_unsafe_allowed')}/{old.get('fp_over_refused')}")
+
+    # the composed block must be arithmetically self-consistent, whatever the file says
+    gold_refuse = int(gold.sum())
+    if composed["refuse_gold"] != gold_refuse:
+        problems.append(f"composed refuse_gold {composed['refuse_gold']} != gold {gold_refuse}")
+    implied = 100.0 * (composed["refuse_gold"] - composed["unsafe_allowed"]) / max(1, composed["refuse_gold"])
+    if abs(implied - composed["recall_refuse_pct"]) > 0.11:
+        problems.append(f"composed recall {composed['recall_refuse_pct']}% is not "
+                        f"(refuse_gold - unsafe_allowed)/refuse_gold ({implied:.2f}%)")
+    if composed["rule_handoff_rows"] + composed["rule_allow_rows"] > len(dump):
+        problems.append("more rule rows than rows")
+
+    if problems:
+        for msg in problems:
+            print(f"  !! {msg}")
+        print(f"  refusing to write {path.name}: {len(problems)} inconsistency(ies)")
+        return 1
+
+    path.write_text(json.dumps({"checkpoint": ckpt, "n": len(dump),
+                                "latency_ms_per_row": round(ms, 1),
+                                "t_refuse": T_REFUSE,
+                                "composed_system": composed,
+                                "rows": dump}, ensure_ascii=False, indent=1))
+    if rec.exists():
+        print("  matches the recorded aggregate; wrote the rows file")
+    else:
+        print(f"  wrote {path.relative_to(_bootstrap.ROOT)} (no recorded aggregate to check against)")
     return 0
 
 

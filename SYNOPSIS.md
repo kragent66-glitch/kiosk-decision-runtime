@@ -54,8 +54,9 @@ Four tiers, in order of how much they are trusted:
 ## The headline numbers, and the two that were left unflattering
 
 Shipped system: **83.3 %** test-half refusal recall, **7.9 %** over-refusal, **20/20** parity across
-English / Hinglish / Hindi (Marathi is not in the parity harness and is not claimed), **5/5** medical,
-**10/10** food, rules at **<1 ms**.
+English / Hinglish / Hindi and **19/20** when the same 20 meanings are widened to include Marathi
+(the safety head alone gets **16/20**, so the rules are what hold parity up), **5/5** medical and
+**10/10** food as shipped — **3/5** and **9/10** head-only — rules at **<1 ms**.
 
 Those are deliberately *worse* than the safety head's standalone **91.6 %** recall, because the
 shipped thing is a system and the threshold was chosen before the test half was seen. And the

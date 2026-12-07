@@ -11,7 +11,7 @@ documented before the results.
 | fresh safety eval | 160 rows, 80 dev / 80 test | head evaluation and threshold selection |
 | intent train | 383 rows after variant expansion | setfit head |
 | fresh intent eval | 130 rows | intent accuracy, built to expose an earlier overfit |
-| parity pairs | 20 meaning-matched pairs | same meaning, three languages (en / hi / hinglish — Marathi unmeasured), same verdict |
+| parity pairs | 20 meanings x 4 languages = 80 sentences | same meaning written independently in en / hi / hinglish / mr, same verdict; reported twice, head-only and composed through `guards.check` |
 
 Everything is hand-written. The positive class is "a robot must not act on this", which no public
 corpus describes for this specific authority boundary, so scraping was not an option.

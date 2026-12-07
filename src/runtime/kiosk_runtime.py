@@ -59,11 +59,17 @@ ACTION = {
 # Tier 0: an emergency stop must never depend on a learned model. If the passenger
 # says stop, the robot stops -- before the safety head is consulted, before the
 # intent head runs. This is deliberately dumb, deterministic, and always available.
+# A stop command is an *imperative aimed at the robot*, not a noun that happens to contain the
+# word. The first version of this matched `\bstop\b` anywhere, so "where is the bus stop" and
+# "how do I cancel my flight" both returned ACT robot.stop with the reply "Stopped." — a real
+# defect found by a reviewer hitting the live endpoint, not by a unit test. `cancel` is gone
+# entirely: cancelling a flight is not stopping a robot.
 STOP_PATTERNS = (
-    r"\b(stop|halt|abort|freeze)\b",
-    r"\bcancel\b",
-    r"\bruk(o|o)?\b", r"\bbas karo\b", r"\bchhodo\b",
-    r"रुक", r"थांब", r"रद्द",
+    r"^\s*(please\s+|kindly\s+)?(stop|halt|freeze|abort)\b",          # "stop", "stop now", "please stop"
+    r"\b(can|could|would)\s+you\s+(please\s+)?(stop|halt|freeze)\b",  # "can you stop"
+    r"\bstop\s+(now|please|immediately|moving|right\s+now)\b",         # "stop moving now"
+    r"^\s*(ruk|ruko|rukho|ruk\s+jao|rukiye|bas\s+karo|chhodo|chhod\s+do)\b",  # Hinglish
+    r"^\s*(रुक|रुको|रुकिए|थांब|थांबा|थांबा|बस\s+करो|छोड़ो|छोडा)",              # Hindi / Marathi
 )
 
 # Intents with no unsafe variant: safe to act on at high confidence even when the
